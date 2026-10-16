@@ -1,0 +1,32 @@
+[
+  {
+    "id": "team-1",
+    "name": "ZeroDay Army",
+    "code": "HTW-Z01",
+    "leaderId": "usr-1",
+    "leaderName": "root_admin",
+    "avatar": "https://api.dicebear.com/7.x/identicon/svg?seed=ZeroDayArmy",
+    "members": [
+      { "userId": "usr-1", "username": "root_admin", "role": "Leader", "points": 3200 },
+      { "userId": "usr-2", "username": "neo_matrix", "role": "Member", "points": 2450 }
+    ],
+    "points": 5650,
+    "description": "Elita kiberxavfsizlik va 0-day zaifliklarni tadqiq qilish guruhi.",
+    "createdAt": "2026-01-20T12:00:00Z"
+  },
+  {
+    "id": "team-2",
+    "name": "Tashkent RedTeam",
+    "code": "HTW-T77",
+    "leaderId": "usr-3",
+    "leaderName": "tashkent_h4cker",
+    "avatar": "https://api.dicebear.com/7.x/identicon/svg?seed=TashkentRedTeam",
+    "members": [
+      { "userId": "usr-3", "username": "tashkent_h4cker", "role": "Leader", "points": 1820 },
+      { "userId": "usr-4", "username": "cyber_phantom", "role": "Member", "points": 950 }
+    ],
+    "points": 2770,
+    "description": "Toshkentlik red teamerlar va pentesterlar ittifoqi.",
+    "createdAt": "2026-02-19T09:30:00Z"
+  }
+]

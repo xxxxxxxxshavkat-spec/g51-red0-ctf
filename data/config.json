@@ -1,0 +1,9 @@
+{
+  "platformName": "Hack The World",
+  "scoreboardFrozen": false,
+  "freezeTime": null,
+  "rateLimitWindowMs": 60000,
+  "maxAttemptsPerWindow": 5,
+  "allowRegistration": true,
+  "theme": "apelsin"
+}

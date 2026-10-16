@@ -1,0 +1,101 @@
+[
+  {
+    "id": "sub-1792149185399",
+    "userId": "usr-5",
+    "username": "zeroday_hunter",
+    "target": "Sauce (USER Flag)",
+    "type": "machine",
+    "flag": "HTW{***ag}",
+    "status": "INVALID",
+    "pointsAwarded": 0,
+    "timestamp": "2026-10-16T11:13:05.399Z"
+  },
+  {
+    "id": "sub-1792149185388",
+    "userId": "usr-5",
+    "username": "zeroday_hunter",
+    "target": "Sauce (USER Flag)",
+    "type": "machine",
+    "flag": "HTW{***ag}",
+    "status": "INVALID",
+    "pointsAwarded": 0,
+    "timestamp": "2026-10-16T11:13:05.388Z"
+  },
+  {
+    "id": "sub-1792149185377",
+    "userId": "usr-5",
+    "username": "zeroday_hunter",
+    "target": "Sauce (USER Flag)",
+    "type": "machine",
+    "flag": "HTW{***ag}",
+    "status": "INVALID",
+    "pointsAwarded": 0,
+    "timestamp": "2026-10-16T11:13:05.377Z"
+  },
+  {
+    "id": "sub-1792149185365",
+    "userId": "usr-5",
+    "username": "zeroday_hunter",
+    "target": "Sauce (USER Flag)",
+    "type": "machine",
+    "flag": "HTW{***ag}",
+    "status": "INVALID",
+    "pointsAwarded": 0,
+    "timestamp": "2026-10-16T11:13:05.365Z"
+  },
+  {
+    "id": "sub-1792149184869",
+    "userId": "usr-5",
+    "username": "zeroday_hunter",
+    "target": "Sauce (USER Flag)",
+    "type": "machine",
+    "flag": "HTW{***ag}",
+    "status": "INVALID",
+    "pointsAwarded": 0,
+    "timestamp": "2026-10-16T11:13:04.869Z"
+  },
+  {
+    "id": "sub-1",
+    "userId": "usr-2",
+    "username": "neo_matrix",
+    "target": "Sauce (Root Flag)",
+    "type": "machine",
+    "flag": "HTW{r00t_fl4g_s4uc3_sys4dm1n_4421}",
+    "status": "VALID",
+    "pointsAwarded": 10,
+    "timestamp": "2026-10-15T18:42:10Z"
+  },
+  {
+    "id": "sub-2",
+    "userId": "usr-3",
+    "username": "tashkent_h4cker",
+    "target": "JWT Inspector",
+    "type": "challenge",
+    "flag": "HTW{jwt_n0n3_4lg0r1thm_f0rg3ry_w1n}",
+    "status": "VALID",
+    "pointsAwarded": 30,
+    "timestamp": "2026-10-16T09:12:05Z"
+  },
+  {
+    "id": "sub-3",
+    "userId": "usr-4",
+    "username": "cyber_phantom",
+    "target": "Quantum RSA",
+    "type": "challenge",
+    "flag": "HTW{wrong_test_flag_attempt}",
+    "status": "INVALID",
+    "pointsAwarded": 0,
+    "timestamp": "2026-10-16T12:04:33Z"
+  },
+  {
+    "id": "sub-4",
+    "userId": "usr-5",
+    "username": "zeroday_hunter",
+    "target": "Ghost in the Shadow",
+    "type": "challenge",
+    "flag": "HTW{3x1f_m3t4d4t4_g30l0c4t10n_tr4ck3d}",
+    "status": "VALID",
+    "pointsAwarded": 25,
+    "timestamp": "2026-10-16T14:20:19Z"
+  }
+]

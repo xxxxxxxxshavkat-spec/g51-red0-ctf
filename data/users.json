@@ -1,0 +1,105 @@
+[
+  {
+    "id": "usr-1",
+    "username": "root_admin",
+    "email": "admin@hacktheworld.io",
+    "password": "admin111",
+    "role": "admin",
+    "rank": "Omniscient",
+    "points": 3200,
+    "avatar": "https://api.dicebear.com/7.x/bottts/svg?seed=root_admin",
+    "country": "UZ",
+    "teamId": "team-1",
+    "teamName": "ZeroDay Army",
+    "joinedAt": "2026-01-15T10:00:00Z",
+    "solvedMachines": [
+      { "machineId": "m-1", "type": "user" },
+      { "machineId": "m-1", "type": "root" },
+      { "machineId": "m-2", "type": "user" },
+      { "machineId": "m-2", "type": "root" },
+      { "machineId": "m-3", "type": "user" },
+      { "machineId": "m-3", "type": "root" }
+    ],
+    "solvedChallenges": ["c-1", "c-2", "c-3", "c-4", "c-5"],
+    "bio": "Lead System Architect & CTF Master at Hack The World"
+  },
+  {
+    "id": "usr-2",
+    "username": "neo_matrix",
+    "email": "neo@hacktheworld.io",
+    "password": "password123",
+    "role": "user",
+    "rank": "Elite Hacker",
+    "points": 2450,
+    "avatar": "https://api.dicebear.com/7.x/bottts/svg?seed=neo_matrix",
+    "country": "US",
+    "teamId": "team-1",
+    "teamName": "ZeroDay Army",
+    "joinedAt": "2026-02-01T14:30:00Z",
+    "solvedMachines": [
+      { "machineId": "m-1", "type": "user" },
+      { "machineId": "m-1", "type": "root" },
+      { "machineId": "m-2", "type": "user" },
+      { "machineId": "m-2", "type": "root" }
+    ],
+    "solvedChallenges": ["c-1", "c-2", "c-4"],
+    "bio": "Breaking through the matrix one buffer overflow at a time."
+  },
+  {
+    "id": "usr-3",
+    "username": "tashkent_h4cker",
+    "email": "tashkent@hacktheworld.io",
+    "password": "password123",
+    "role": "user",
+    "rank": "Pro Hacker",
+    "points": 1820,
+    "avatar": "https://api.dicebear.com/7.x/bottts/svg?seed=tashkent_h4cker",
+    "country": "UZ",
+    "teamId": "team-2",
+    "teamName": "Tashkent RedTeam",
+    "joinedAt": "2026-02-18T08:15:00Z",
+    "solvedMachines": [
+      { "machineId": "m-1", "type": "user" },
+      { "machineId": "m-1", "type": "root" },
+      { "machineId": "m-3", "type": "user" }
+    ],
+    "solvedChallenges": ["c-1", "c-3"],
+    "bio": "Red Teamer and binary exploitation specialist from Tashkent."
+  },
+  {
+    "id": "usr-4",
+    "username": "cyber_phantom",
+    "email": "phantom@hacktheworld.io",
+    "password": "password123",
+    "role": "user",
+    "rank": "Hacker",
+    "points": 950,
+    "avatar": "https://api.dicebear.com/7.x/bottts/svg?seed=cyber_phantom",
+    "country": "DE",
+    "teamId": "team-2",
+    "teamName": "Tashkent RedTeam",
+    "joinedAt": "2026-03-05T19:45:00Z",
+    "solvedMachines": [
+      { "machineId": "m-1", "type": "user" }
+    ],
+    "solvedChallenges": ["c-1", "c-2"],
+    "bio": "Web app pentester & Bug bounty hunter."
+  },
+  {
+    "id": "usr-5",
+    "username": "zeroday_hunter",
+    "email": "hunter@hacktheworld.io",
+    "password": "password123",
+    "role": "user",
+    "rank": "Script Kiddie",
+    "points": 350,
+    "avatar": "https://api.dicebear.com/7.x/bottts/svg?seed=zeroday_hunter",
+    "country": "GB",
+    "teamId": null,
+    "teamName": null,
+    "joinedAt": "2026-03-12T11:20:00Z",
+    "solvedMachines": [],
+    "solvedChallenges": ["c-1"],
+    "bio": "Learning CTF fundamentals and cryptography."
+  }
+]

@@ -1,0 +1,163 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Orbitron:wght@600;800;900&display=swap');
+
+:root {
+  --bg-primary: #07090e;
+  --bg-secondary: #0d121d;
+  --bg-card: #121927;
+  --bg-card-hover: #192336;
+  --border-color: #222d42;
+  --border-glow: rgba(255, 106, 0, 0.35);
+  
+  /* Cyber Orange / Apelsin Palette */
+  --orange-main: #ff6a00;
+  --orange-light: #ff8826;
+  --amber-gold: #ffb700;
+  --cyber-red: #ff2255;
+  --cyber-cyan: #00d4ff;
+  --text-main: #f1f5f9;
+  --text-muted: #94a3b8;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background-color: var(--bg-primary);
+  color: var(--text-main);
+  overflow-x: hidden;
+}
+
+.font-mono {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.font-orbitron {
+  font-family: 'Orbitron', sans-serif;
+}
+
+/* Orange Cyber Glowing Accents */
+.glow-orange {
+  box-shadow: 0 0 20px rgba(255, 106, 0, 0.35);
+}
+
+.glow-amber {
+  box-shadow: 0 0 20px rgba(255, 183, 0, 0.35);
+}
+
+.text-glow-orange {
+  text-shadow: 0 0 10px rgba(255, 106, 0, 0.7);
+}
+
+.text-glow-amber {
+  text-shadow: 0 0 10px rgba(255, 183, 0, 0.7);
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #090c13;
+}
+::-webkit-scrollbar-thumb {
+  background: #1e293b;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--orange-main);
+}
+
+/* Glassmorphism panel */
+.glass-panel {
+  background: rgba(13, 18, 29, 0.85);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--border-color);
+}
+
+.card-hover-effect {
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.card-hover-effect:hover {
+  transform: translateY(-3px);
+  border-color: var(--orange-main);
+  box-shadow: 0 10px 30px rgba(255, 106, 0, 0.15);
+}
+
+/* Terminal Journal Line Style */
+.terminal-row {
+  position: relative;
+  border-left: 2px solid transparent;
+  transition: all 0.2s ease;
+}
+.terminal-row:hover {
+  border-left-color: var(--orange-main);
+  background: rgba(255, 106, 0, 0.05);
+}
+
+/* Rank Badge Styles */
+.badge-omniscient {
+  background: linear-gradient(135deg, #ff2255, #ff6a00);
+  color: #fff;
+  border: 1px solid #ff7744;
+}
+.badge-elite {
+  background: linear-gradient(135deg, #ff6a00, #ffb700);
+  color: #000;
+  font-weight: 700;
+}
+.badge-pro {
+  background: linear-gradient(135deg, #ff9500, #d97706);
+  color: #fff;
+}
+.badge-hacker {
+  background: linear-gradient(135deg, #f59e0b, #b45309);
+  color: #fff;
+  font-weight: 600;
+}
+.badge-script-kiddie {
+  background: #1c2433;
+  color: #94a3b8;
+  border: 1px solid #2d3b52;
+}
+
+/* Difficulty tags */
+.diff-easy {
+  color: #10b981;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+.diff-medium {
+  color: #ffaa00;
+  background: rgba(255, 170, 0, 0.12);
+  border: 1px solid rgba(255, 170, 0, 0.3);
+}
+.diff-hard {
+  color: #ff6a00;
+  background: rgba(255, 106, 0, 0.15);
+  border: 1px solid rgba(255, 106, 0, 0.4);
+}
+.diff-insane {
+  color: #ff2255;
+  background: rgba(255, 34, 85, 0.15);
+  border: 1px solid rgba(255, 34, 85, 0.4);
+}
+
+/* Animated radar pulse */
+@keyframes pulse-orange {
+  0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(255, 106, 0, 0.7); }
+  70% { transform: scale(1); box-shadow: 0 0 0 8px rgba(255, 106, 0, 0); }
+  100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(255, 106, 0, 0); }
+}
+
+.radar-dot-orange {
+  animation: pulse-orange 2s infinite;
+}
+
+/* Cyber grid background pattern */
+.cyber-grid {
+  background-image: 
+    linear-gradient(to right, rgba(255, 106, 0, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 106, 0, 0.03) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
