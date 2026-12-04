@@ -1,0 +1,18 @@
+{
+  "active": true,
+  "hillName": "The Citadel (King of the Hill)",
+  "ip": "10.10.99.1",
+  "currentKing": {
+    "username": "root_admin",
+    "team": "ZeroDay Army",
+    "capturedAt": "2026-10-17T18:00:00Z",
+    "defenseSeconds": 2420,
+    "pointsPerMinute": 10
+  },
+  "leaderboard": [
+    { "username": "root_admin", "team": "ZeroDay Army", "heldMinutes": 40, "points": 400 },
+    { "username": "tashkent_h4cker", "team": "Tashkent RedTeam", "heldMinutes": 25, "points": 250 },
+    { "username": "neo_matrix", "team": "ZeroDay Army", "heldMinutes": 18, "points": 180 }
+  ],
+  "captureFlag": "HTW{koth_c1t4d3l_k1ng_0f_th3_h1ll_r00t}"
+}

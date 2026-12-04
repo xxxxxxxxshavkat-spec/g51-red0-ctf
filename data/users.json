@@ -11,16 +11,56 @@
     "country": "UZ",
     "teamId": "team-1",
     "teamName": "ZeroDay Army",
+    "badges": [
+      "ach-1",
+      "ach-2",
+      "ach-3",
+      "ach-4",
+      "ach-5",
+      "ach-6",
+      "ach-7"
+    ],
+    "academyProgress": [
+      "mod-101",
+      "mod-102",
+      "mod-201"
+    ],
+    "certificateId": "HTW-CERT-2026-0001",
+    "certificateDate": "2026-02-15",
     "joinedAt": "2026-01-15T10:00:00Z",
     "solvedMachines": [
-      { "machineId": "m-1", "type": "user" },
-      { "machineId": "m-1", "type": "root" },
-      { "machineId": "m-2", "type": "user" },
-      { "machineId": "m-2", "type": "root" },
-      { "machineId": "m-3", "type": "user" },
-      { "machineId": "m-3", "type": "root" }
+      {
+        "machineId": "m-1",
+        "type": "user"
+      },
+      {
+        "machineId": "m-1",
+        "type": "root"
+      },
+      {
+        "machineId": "m-2",
+        "type": "user"
+      },
+      {
+        "machineId": "m-2",
+        "type": "root"
+      },
+      {
+        "machineId": "m-3",
+        "type": "user"
+      },
+      {
+        "machineId": "m-3",
+        "type": "root"
+      }
     ],
-    "solvedChallenges": ["c-1", "c-2", "c-3", "c-4", "c-5"],
+    "solvedChallenges": [
+      "c-1",
+      "c-2",
+      "c-3",
+      "c-4",
+      "c-5"
+    ],
     "bio": "Lead System Architect & CTF Master at Hack The World"
   },
   {
@@ -35,14 +75,44 @@
     "country": "US",
     "teamId": "team-1",
     "teamName": "ZeroDay Army",
+    "badges": [
+      "ach-1",
+      "ach-2",
+      "ach-3",
+      "ach-5",
+      "ach-6",
+      "ach-7"
+    ],
+    "academyProgress": [
+      "mod-101",
+      "mod-102"
+    ],
+    "certificateId": "HTW-CERT-2026-0002",
+    "certificateDate": "2026-03-01",
     "joinedAt": "2026-02-01T14:30:00Z",
     "solvedMachines": [
-      { "machineId": "m-1", "type": "user" },
-      { "machineId": "m-1", "type": "root" },
-      { "machineId": "m-2", "type": "user" },
-      { "machineId": "m-2", "type": "root" }
+      {
+        "machineId": "m-1",
+        "type": "user"
+      },
+      {
+        "machineId": "m-1",
+        "type": "root"
+      },
+      {
+        "machineId": "m-2",
+        "type": "user"
+      },
+      {
+        "machineId": "m-2",
+        "type": "root"
+      }
     ],
-    "solvedChallenges": ["c-1", "c-2", "c-4"],
+    "solvedChallenges": [
+      "c-1",
+      "c-2",
+      "c-4"
+    ],
     "bio": "Breaking through the matrix one buffer overflow at a time."
   },
   {
@@ -57,13 +127,38 @@
     "country": "UZ",
     "teamId": "team-2",
     "teamName": "Tashkent RedTeam",
+    "badges": [
+      "ach-1",
+      "ach-2",
+      "ach-3",
+      "ach-6",
+      "ach-7"
+    ],
+    "academyProgress": [
+      "mod-101",
+      "mod-201"
+    ],
+    "certificateId": "HTW-CERT-2026-0003",
+    "certificateDate": "2026-03-10",
     "joinedAt": "2026-02-18T08:15:00Z",
     "solvedMachines": [
-      { "machineId": "m-1", "type": "user" },
-      { "machineId": "m-1", "type": "root" },
-      { "machineId": "m-3", "type": "user" }
+      {
+        "machineId": "m-1",
+        "type": "user"
+      },
+      {
+        "machineId": "m-1",
+        "type": "root"
+      },
+      {
+        "machineId": "m-3",
+        "type": "user"
+      }
     ],
-    "solvedChallenges": ["c-1", "c-3"],
+    "solvedChallenges": [
+      "c-1",
+      "c-3"
+    ],
     "bio": "Red Teamer and binary exploitation specialist from Tashkent."
   },
   {
@@ -78,11 +173,26 @@
     "country": "DE",
     "teamId": "team-2",
     "teamName": "Tashkent RedTeam",
+    "badges": [
+      "ach-3",
+      "ach-5",
+      "ach-6"
+    ],
+    "academyProgress": [
+      "mod-101"
+    ],
+    "certificateId": null,
     "joinedAt": "2026-03-05T19:45:00Z",
     "solvedMachines": [
-      { "machineId": "m-1", "type": "user" }
+      {
+        "machineId": "m-1",
+        "type": "user"
+      }
     ],
-    "solvedChallenges": ["c-1", "c-2"],
+    "solvedChallenges": [
+      "c-1",
+      "c-2"
+    ],
     "bio": "Web app pentester & Bug bounty hunter."
   },
   {
@@ -97,9 +207,16 @@
     "country": "GB",
     "teamId": null,
     "teamName": null,
+    "badges": [
+      "ach-1"
+    ],
+    "academyProgress": [],
+    "certificateId": null,
     "joinedAt": "2026-03-12T11:20:00Z",
     "solvedMachines": [],
-    "solvedChallenges": ["c-1"],
+    "solvedChallenges": [
+      "c-1"
+    ],
     "bio": "Learning CTF fundamentals and cryptography."
   }
 ]

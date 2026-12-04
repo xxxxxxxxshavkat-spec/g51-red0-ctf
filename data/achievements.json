@@ -1,0 +1,65 @@
+[
+  {
+    "id": "ach-1",
+    "name": "Bloodthirsty",
+    "icon": "🩸",
+    "category": "Combat",
+    "description": "Istalgan mashina yoki masalada birinchi bo‘lib yechib, First Blood oling.",
+    "points": 50,
+    "rarity": "Legendary"
+  },
+  {
+    "id": "ach-2",
+    "name": "Root King",
+    "icon": "👑",
+    "category": "Exploit",
+    "description": "Kamida 2 ta mashinada Root / System to‘liq imtiyozini qo‘lga kiriting.",
+    "points": 40,
+    "rarity": "Epic"
+  },
+  {
+    "id": "ach-3",
+    "name": "Web Slayer",
+    "icon": "🌐",
+    "category": "Web",
+    "description": "Web Exploitation toifasidagi 2 dan ortiq topshiriqni yeching.",
+    "points": 30,
+    "rarity": "Rare"
+  },
+  {
+    "id": "ach-4",
+    "name": "Cipher Cracker",
+    "icon": "🔑",
+    "category": "Crypto",
+    "description": "Kriptografik algoritmlarni buzib, 2 ta masalani hal qiling.",
+    "points": 30,
+    "rarity": "Rare"
+  },
+  {
+    "id": "ach-5",
+    "name": "Terminal Ninja",
+    "icon": "💻",
+    "category": "Recon",
+    "description": "Web Terminalda 10 dan ortiq tarmoq va eksployt buyruqlarini bajaring.",
+    "points": 20,
+    "rarity": "Common"
+  },
+  {
+    "id": "ach-6",
+    "name": "Squad Leader",
+    "icon": "🤝",
+    "category": "Team",
+    "description": "O‘z jamoangizni tuzing yoki mavjud jamoaga faol qo‘shiling.",
+    "points": 20,
+    "rarity": "Common"
+  },
+  {
+    "id": "ach-7",
+    "name": "Certified Pro",
+    "icon": "📜",
+    "category": "Career",
+    "description": "Pro Hacker yoki Omniscient darajasiga yetib, rasmiy sertifikat oling.",
+    "points": 100,
+    "rarity": "Mythic"
+  }
+]

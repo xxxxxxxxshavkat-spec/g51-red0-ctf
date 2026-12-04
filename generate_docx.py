@@ -3,9 +3,9 @@ import docx
 from docx import Document
 from docx.shared import Inches, Pt, RGBColor
 from docx.enum.text import WD_ALIGN_PARAGRAPH
-from docx.enum.table import WD_TABLE_ALIGNMENT, WD_ALIGN_VERTICAL
-from docx.oxml import OxmlElement, parse_xml
-from docx.oxml.ns import nsdecls, qn
+from docx.enum.table import WD_TABLE_ALIGNMENT
+from docx.oxml import parse_xml
+from docx.oxml.ns import nsdecls
 
 def set_cell_background(cell, fill_hex):
     tcPr = cell._tc.get_or_add_tcPr()
@@ -38,10 +38,10 @@ def create_document():
     title_p = doc.add_paragraph()
     title_p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     title_p.paragraph_format.space_after = Pt(4)
-    run_badge = title_p.add_run("KIBERXAVFSIZLIK VA CTF PLATFORMASI\n")
+    run_badge = title_p.add_run("OFFENSIVE CYBERSECURITY & CTF PLATFORM\n")
     run_badge.font.size = Pt(10)
     run_badge.font.bold = True
-    run_badge.font.color.rgb = RGBColor(234, 88, 12) # Orange 600
+    run_badge.font.color.rgb = RGBColor(0, 153, 184) # Cyan 600
 
     run_title = title_p.add_run("HACK THE WORLD (HTW)")
     run_title.font.size = Pt(26)
@@ -51,25 +51,26 @@ def create_document():
     sub_p = doc.add_paragraph()
     sub_p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     sub_p.paragraph_format.space_after = Pt(24)
-    run_sub = sub_p.add_run("Hack The Box Uslubidagi O‘quv Arenasi, Jamoaviy CTF va CRM Boshqaruv Tizimi\nTo‘liq Texnik Hujjat va Qo‘llanma (v2.0 Enterprise)")
+    run_sub = sub_p.add_run("Hack The Box Uslubidagi RedTeam Arenasi, Akademiya, KotH, CLI Terminal va CRM Tizimi\nTo‘liq Texnik Hujjat va Qo‘llanma (v3.0 Enterprise Edition)")
     run_sub.font.size = Pt(12)
     run_sub.font.italic = True
     run_sub.font.color.rgb = RGBColor(100, 116, 139)
 
     # Info Box Table
-    info_table = doc.add_table(rows=4, cols=2)
+    info_table = doc.add_table(rows=5, cols=2)
     info_table.alignment = WD_TABLE_ALIGNMENT.CENTER
     info_data = [
-        ("Loyiha Nomi", "Hack The World (HTW) CTF Platform"),
-        ("Asosiy Dizayn Mavzusi", "Cyber Orange / Apelsin va Amber Neon Obsidian"),
-        ("Admin Paroli", "admin111 (admin@hacktheworld.io)"),
-        ("Jonli Internet Havolasi", "https://107226e94590e6.lhr.life (Global HTTPS)")
+        ("Loyiha Nomi", "Hack The World (HTW) CTF & Cyber Lab Platform"),
+        ("Vizual Uslub & Mavzu", "Electric Neon Cyan (#00f0ff) + Matrix Emerald (#00ff88) Obsidian"),
+        ("Admin Login & Paroli", "admin@hacktheworld.io | admin111 (To‘liq boshqaruv)"),
+        ("Demo Hacker Hisobi", "neo@hacktheworld.io | password123"),
+        ("Lokal Port & Manzil", "http://localhost:3000 (3000/TCP)")
     ]
     for row_idx, (k, v) in enumerate(info_data):
         row = info_table.rows[row_idx]
         row.cells[0].paragraphs[0].add_run(k).bold = True
         row.cells[1].paragraphs[0].add_run(v)
-        set_cell_background(row.cells[0], "FFF7ED") # light orange
+        set_cell_background(row.cells[0], "ECFEFF") # light cyan
         set_cell_background(row.cells[1], "F8FAFC")
         set_cell_margins(row.cells[0])
         set_cell_margins(row.cells[1])
@@ -77,69 +78,71 @@ def create_document():
     doc.add_paragraph().paragraph_format.space_after = Pt(14)
 
     # 1. Kirish
-    h1 = doc.add_heading("1. Loyiha Haqida va Umumiy Arxitektura", level=1)
+    h1 = doc.add_heading("1. Loyiha Haqida va Yangi Dizayn Tizimi", level=1)
     h1.paragraph_format.space_before = Pt(14)
     h1.paragraph_format.space_after = Pt(6)
     for run in h1.runs:
-        run.font.color.rgb = RGBColor(234, 88, 12)
+        run.font.color.rgb = RGBColor(0, 153, 184)
 
     p1 = doc.add_paragraph(
-        "\"Hack The World\" — zamonaviy axborot xavfsizligi, penetratsion testlash (pentest) va etik xakerlikni "
-        "o‘rganishga mo‘ljallangan to‘laqonli CTF (Capture The Flag) platformasidir. Platforma dunyoga mashhur "
-        "\"Hack The Box\" (HTB) ekotizimi andozasida ishlab chiqilgan bo‘lib, to‘liq CRM (Customer Relationship Management) "
-        "boshqaruv arxitekturasi bilan birlashtirilgan."
+        "\"Hack The World\" (HTW) — zamonaviy axborot xavfsizligi, penetratsion testlash (pentest) va etik xakerlikni "
+        "o‘rganishga mo‘ljallangan korporativ darajadagi CTF (Capture The Flag) platformasidir. Foydalanuvchi talabiga asosan, "
+        "eski to‘q sariq (apelsin) dizayn butunlay olib tashlandi va professional RedTeam maydonlariga mos bo‘lgan "
+        "Electric Neon Cyan (#00f0ff) hamda Matrix Emerald Green (#00ff88) kiber-obsidian ranglar palitrasiga o‘tkazildi."
     )
     p1.paragraph_format.line_spacing = 1.15
 
     p2 = doc.add_paragraph(
-        "Base44 platformasining cheklovlaridan (klient tomonidagi zaifliklar, pullik tariflar, backend funksiya yo‘qligi) "
-        "farqli ravishda, ushbu loyiha mustaqil Node.js arxitekturasida yaratilgan bo‘lib, barcha tekshiruvlar, hisob-kitoblar "
-        "va audit yozuvlari 100% server tomonda xavfsiz amalga oshiriladi."
+        "Platforma to‘liq server-side xavfsizlik arxitekturasiga (Zero Flag Leakage, Sliding Window Anti-Bruteforce, "
+        "Atomik First Blood, Masked Logging) ega bo‘lib, nafaqat musobaqalar o‘tkazish, balki kiber-mutaxassislarni tizimli "
+        "o‘qitish va ularga xalqaro standartdagi sertifikat berish imkoniyatini taqdim etadi."
     )
     p2.paragraph_format.line_spacing = 1.15
 
-    # 2. Asosiy Imkoniyatlar
-    h2 = doc.add_heading("2. Platformaning Asosiy Modullari va Funksiyalari", level=1)
+    # 2. Yangi Qo'shilgan 7 ta Enterprise Imkoniyat
+    h2 = doc.add_heading("2. Platformaga Qo‘shilgan 7 ta Yangi Enterprise Modul", level=1)
     h2.paragraph_format.space_before = Pt(14)
     h2.paragraph_format.space_after = Pt(6)
     for run in h2.runs:
-        run.font.color.rgb = RGBColor(234, 88, 12)
+        run.font.color.rgb = RGBColor(0, 153, 184)
 
-    modules = [
-        ("Hack The Box Uslubidagi Lab Mashinalar (Targets):", 
-         "Linux va Windows operatsion tizimlaridagi zaif virtual laboratoriyalar (Sauce, Sandworm, OmniVault, Codify, CyberNexus). "
-         "Har bir mashina uchun 1 soat 30 daqiqa (90m) orqaga sanash taymeri, Target IP taqsimoti, nmap/ping/ssh buyruqlari, "
-         "User Flag va Root Flag topshirish hamda mashinani Reboot (Reset) qilish imkoniyati."),
-        
-        ("CTF Topshiriqlari Katalogi (Challenges):",
-         "Web Exploitation, Cryptography, Pwn / Binary Exploitation, Reverse Engineering, Digital Forensics va OSINT toifalaridagi "
-         "amaliy masalalar. Har bir masala uchun qiyinchilik darajasi, ballar va muallif ko‘rsatilgan."),
+    new_features = [
+        ("1. Interaktiv Web CLI Terminali (In-Browser Console):",
+         "Foydalanuvchi qo‘shimcha konsol ochmasdan, bevosita brauzer oynasidagi terminal drawer orqali haqiqiy "
+         "xakerlik buyruqlarini (nmap, ping, whoami, id, uname, cat, curl, help) bajarishi mumkin. Terminal "
+         "serverdagi /api/terminal/execute dvigateliga ulanadi va mashinalar portlarini skanerlaydi."),
 
-        ("Atomik First Blood 🩸 Tizimi:",
-         "Har bir mashina (User va Root) hamda CTF masalasini birinchi bo‘lib yechgan ishtirokchiga avtomatik \"🩸 First Blood\" "
-         "unvoni va +10 qo‘shimcha bonus ball taqdim etiladi. Ismi doimiy ravishda masala kartasida muhrlanadi."),
+        ("2. Jonli Hujumlar va Yechimlar Oqimi (Real-Time Live Attack Ticker):",
+         "Saytning yuqori panelida va Dashboardida barcha yangi topshirilgan flaglar, kim qaysi serverni buzgani, "
+         "First Blood va jamoaviy g‘alabalar jonli radar signallari bilan doimiy yangilanib turadi."),
 
-        ("Maslahatlar (Hint Unlock) Tizimi:",
-         "Ishtirokchilar topshiriqlarni mustaqil yechishi uchun maslahatlar boshida yopiq bo‘ladi. Foydalanuvchi xohishiga ko‘ra "
-         "ball evaziga (-5 pts yoki -10 pts) maslahatni ochishi mumkin."),
+        ("3. Rasmiy Kiberxavfsizlik Sertifikati Generatori (HTML5 Canvas + QR Code):",
+         "Foydalanuvchi Pro Hacker yoki Omniscient darajasiga yetganda, tizim uning nomi, ID raqami (HTW-CERT-2026-XXXX), "
+         "berilgan sanasi, ko‘nikmalar matritsasi (Web, PrivEsc, Binary, Crypto) va tekshiruv QR kodi aks etgan yuqori "
+         "aniqlikdagi rasmiy sertifikat generatsiya qiladi va uni 1-bosishda PNG formatida yuklab olishga ruxsat beradi."),
 
-        ("Write-up (Yechim Isboti) Qabul Qilish:",
-         "Foydalanuvchilar o‘zlarining eksployt yo‘llari va yechim hisobotlarini (Recon, Exploitation, PrivEsc) to‘g‘ridan-to‘g‘ri "
-         "mashina kartasi orqali serverga topshirishlari mumkin."),
+        ("4. Badjlar va Yutuqlar Tizimi (Achievements & Badges):",
+         "Ishtirokchilar faoliyatiga qarab 7 ta noyob darajadagi kiber-badjlarga ega bo‘ladi: 🩸 Bloodthirsty (Legendary), "
+         "👑 Root King (Epic), 🌐 Web Slayer (Rare), 🔑 Cipher Cracker (Rare), 💻 Terminal Ninja (Common), "
+         "🤝 Squad Leader (Common) va 📜 Certified Pro (Mythic)."),
 
-        ("Jamoaviy CTF Rejimi (Teams):",
-         "Ishtirokchilar o‘z jamoasini tuzishi yoki 6 belgili taklif kodi (masalan: HTW-Z01) orqali mavjud jamoaga a’zo bo‘lishi mumkin. "
-         "Liderlar jadvalida alohida \"Jamoalar Reytingi\" aks etadi va jamoa a’zolarining barcha ballari birlashtiriladi."),
+        ("5. HTB Academy / Kiberxavfsizlik O‘quv Yo‘laklari (Learning Paths):",
+         "3 ta bosqichma-bosqich o‘quv yo‘lagi: Web Application Pentesting, Linux Privilege Escalation Master va "
+         "Active Directory & Red Teaming. Har bir yo‘lak nazariy ma’ruzalar, xakerlik usullari va interaktiv viktorinalarni "
+         "o‘z ichiga oladi. To‘g‘ri javob bergan talabaga +50 ochko qo‘shiladi."),
 
-        ("VPN Lab Tarmoq & Simulyator:",
-         "Izolyatsiyalangan tarmoqqa kirish uchun shaxsiy OpenVPN (.ovpn) konfiguratsiya fayli, virtual IP (10.10.14.88) "
-         "va jonli terminal orqali ping diagnostikasi (ping 10.10.10.1)."),
+        ("6. King of the Hill (KotH / 1v1 Jonli Qal’a Qamali):",
+         "\"The Citadel\" (10.10.99.1) maxsus jangovar serverini egallash uchun jonli PvP rejimi. Mashinani buzib, "
+         "root flagini topshirgan hacker \"King\" (Qal’a Hukmdori) bo‘ladi. Qal’a himoyalangan har bir daqiqa uchun "
+         "+10 ball avtomatik to‘planadi. Himoya taymeri soniyalarda orqaga sanaydi."),
 
-        ("Profil va Kiber-Avatarlar:",
-         "Ishtirokchilar o‘z profilida robotlar, xakerlar va kiber-qahramonlar avatarlaridan birini tanlashi yoki o‘z rasm havolasini qo‘yishi mumkin.")
+        ("7. Telegram Bot Bildirishnoma Integratsiyasi (CRM Alerts):",
+         "CRM panelida Telegram Bot sozlamalari (Bot Token va Kanal Chat ID) joylashgan. Ishtirokchilar First Blood "
+         "olganida, yangi foydalanuvchi ro‘yxatdan o‘tganda yoki tizimga xakerlik hujumi uyushtirilganda, bot avtomatik "
+         "ravishda administratorning Telegram kanaliga rasmiy ogohlantirish yuboradi.")
     ]
 
-    for title, desc in modules:
+    for title, desc in new_features:
         p = doc.add_paragraph(style='List Bullet')
         p.paragraph_format.space_after = Pt(4)
         run_t = p.add_run(title + " ")
@@ -147,59 +150,47 @@ def create_document():
         run_t.font.color.rgb = RGBColor(15, 23, 42)
         p.add_run(desc)
 
-    # 3. Xavfsizlik Tahlili
-    h3 = doc.add_heading("3. Xavfsizlik Audit Tahlili va Bartaraf Etilgan Zaifliklar", level=1)
+    # 3. Asosiy CTF Modullari
+    h3 = doc.add_heading("3. Laboratoriya Mashinalari, Challenges va Jamoalar", level=1)
     h3.paragraph_format.space_before = Pt(14)
     h3.paragraph_format.space_after = Pt(6)
     for run in h3.runs:
-        run.font.color.rgb = RGBColor(234, 88, 12)
+        run.font.color.rgb = RGBColor(0, 153, 184)
 
-    sec_p = doc.add_paragraph(
-        "Oldingi arxitekturadagi barcha xavfsizlik va aldash (cheating) zaifliklari server tomonda to‘liq yopildi:"
-    )
-
-    sec_table = doc.add_table(rows=6, cols=3)
-    sec_table.alignment = WD_TABLE_ALIGNMENT.CENTER
-    headers = ["Zaiflik (Audit)", "Oldingi Xavf", "Hack The World Yechimi"]
-    for c_idx, h in enumerate(headers):
-        cell = sec_table.rows[0].cells[c_idx]
-        cell.paragraphs[0].add_run(h).bold = True
-        set_cell_background(cell, "FED7AA") # Amber 200
-        set_cell_margins(cell)
-
-    sec_rows = [
-        ("P0: Client-side Flag tekshiruvi", "Flag xeshi brauzerga ochiq borardi, DevTools orqali ko‘rinar edi.", "100% Server-side tekshiruv. Flag yoki uning xeshi HECH QACHON brauzerga berilmaydi (Zero Flag Leakage)."),
-        ("P0: Ballarni soxtalashtirish", "Foydalanuvchi brauzer orqali o‘ziga xohlagancha ball yozardi.", "Barcha ballar va darajalar faqat serverda to‘g‘ri flag tasdiqlangach hisoblanadi."),
-        ("P1: Anti-Brute-Force yo‘qligi", "Foydalanuvchi cheksiz so‘rov bilan flagni taxmin qila olardi.", "Sliding Window Rate Limiter: 1 daqiqada 5 tadan ortiq xato urinishda 429 Too Many Requests bilan bloklanadi."),
-        ("P1: Flag loglarida ochiq matn", "Barcha urinishlar logda ochiq saqlanib, sizib chiqishi mumkin edi.", "Masked Logging: Flaglar loglarda HTW{***ag} shaklida yashirin saqlanadi."),
-        ("P1: Reytingni muzlatish", "Musobaqa finalida natijalarni yashirib bo‘lmas edi.", "Scoreboard Freeze ❄️: Admin bitta tugma bilan reytingni muzlatib, intriganini saqlaydi.")
+    base_modules = [
+        ("Target Lab Mashinalar (Sauce, Sandworm, OmniVault, Codify, CyberNexus):",
+         "Mashinani ishga tushirishda aynan 1 soat 30 daqiqa (90 min) vaqt belgilanadi va orqamachasiga sanaladi. "
+         "Mashina uchun User Flag va Root Flag mavjud. Mashinani qayta yuklash (Reboot/Reset) tugmasi bor."),
+        ("CTF Challenges:", "Web, Kripto, Pwn, Reversing, Forensics, OSINT bo‘yicha 6 xil toifadagi topshiriqlar."),
+        ("Jamoaviy Rejim (Teams):", "6 belgili taklif kodi orqali do‘stlar bilan birlashish va umumiy reytingda qatnashish."),
+        ("VPN Tarmoq & Simulyator:", "OpenVPN (.ovpn) konfiguratsiya yuklab olish, tun0 virtual IP va ping diagnostikasi.")
     ]
-
-    for r_idx, (z, x, y) in enumerate(sec_rows, start=1):
-        row = sec_table.rows[r_idx]
-        row.cells[0].paragraphs[0].add_run(z).bold = True
-        row.cells[1].paragraphs[0].add_run(x)
-        row.cells[2].paragraphs[0].add_run(y)
-        bg = "FFF7ED" if r_idx % 2 == 1 else "FFFFFF"
-        for c in row.cells:
-            set_cell_background(c, bg)
-            set_cell_margins(c)
-
-    doc.add_paragraph().paragraph_format.space_after = Pt(14)
+    for title, desc in base_modules:
+        p = doc.add_paragraph(style='List Bullet')
+        p.paragraph_format.space_after = Pt(4)
+        run_t = p.add_run(title + " ")
+        run_t.bold = True
+        run_t.font.color.rgb = RGBColor(15, 23, 42)
+        p.add_run(desc)
 
     # 4. CRM Boshqaruv
-    h4 = doc.add_heading("4. CRM Boshqaruv Paneli (Admin)", level=1)
+    h4 = doc.add_heading("4. CRM Boshqaruv Paneli va Foydalanuvchilar Yaratish", level=1)
     h4.paragraph_format.space_before = Pt(14)
     h4.paragraph_format.space_after = Pt(6)
     for run in h4.runs:
-        run.font.color.rgb = RGBColor(234, 88, 12)
+        run.font.color.rgb = RGBColor(0, 153, 184)
 
     crm_points = [
-        ("Maxsus Foydalanuvchi Yaratish:", "Admin panelida yangi ishtirokchi uchun Login (Username), Email va o‘zi istagan Parolni to‘g‘ridan-to‘g‘ri kiritib yangi hisob ochish imkoniyati mavjud."),
-        ("Tashriflar va IP Geolokatsiya Jurnali:", "Saytga kirgan har bir tashrif buyuruvchining aniq IP manzili, shahar/davlat joylashuvi (Toshkent, Samarqand va h.k.), sahifasi va aniq vaqti avtomatik qayd etiladi."),
-        ("Target Mashinalar Inventari:", "Yangi zaif mashinalarni nom, OS, qiyinchilik, IP, ballar va User/Root flaglari bilan kiritish."),
-        ("Challenge Manager:", "Yangi CTF topshiriqlarini yaratish va tahrirlash."),
-        ("Reytingni Muzlatish (Freeze):", "Musobaqa vaqtida ommaviy jadvalni bitta bosishda to‘xtatish.")
+        ("Yangi Foydalanuvchi Yaratish (Admin tomonidan):", 
+         "Admin CRM panelidan turib istalgan yangi ishtirokchi uchun Username (Login), Email va istalgan Parolni "
+         "o‘zi kiritib yangi foydalanuvchi hisobini ochadi. Boshlang‘ich ball va rolni (user yoki admin) belgilash mumkin."),
+        ("Tashriflar va IP Geolokatsiya Jurnali:",
+         "Saytga kim kirgan, qachon kirgan, qaysi IP manzildan kirgani va aniq shahar/davlat joylashuvi (Toshkent, O‘zbekiston va h.k.) "
+         "CRM panelining \"Tashriflar Jurnali\" sahifasida to‘liq jadval ko‘rinishida aks etadi."),
+        ("Target Mashinalar va Challenge Boshqaruvi:",
+         "Yangi virtual mashinalar, ularning IP manzillari, User/Root flaglari hamda topshiriqlarni qo‘shish."),
+        ("Reytingni Muzlatish (Scoreboard Freeze ❄️):",
+         "Musobaqa so‘nggi daqiqalarida intriga saqlash uchun ommaviy reyting jadvalini bitta bosishda muzlatish.")
     ]
     for title, desc in crm_points:
         p = doc.add_paragraph(style='List Bullet')
@@ -209,39 +200,12 @@ def create_document():
         run_t.font.color.rgb = RGBColor(15, 23, 42)
         p.add_run(desc)
 
-    # 5. Ishga tushirish va Webga chiqarish
-    h5 = doc.add_heading("5. Ishga Tushirish va Webga Chiqarish Qo‘llanmasi", level=1)
+    # 5. Standart Tizim Hisoblari
+    h5 = doc.add_heading("5. Standart Tizim Hisoblari va Kirish Ma'lumotlari", level=1)
     h5.paragraph_format.space_before = Pt(14)
     h5.paragraph_format.space_after = Pt(6)
     for run in h5.runs:
-        run.font.color.rgb = RGBColor(234, 88, 12)
-
-    doc.add_paragraph("Platformani ishga tushirishning 3 xil qulay usuli mavjud:")
-
-    methods = [
-        ("1-usul: Ish Stolidagi Ilova Yorlig‘i orqali (Desktop App):",
-         "Kompyuteringiz ish stolida tayyor \"Hack The World CTF\" yorlig‘i yaratilgan. Uni ikki marta bosganda server va brauzer bir zumda ochiladi."),
-        ("2-usul: Jonli Global Internet Havolasi (Hozir faol):",
-         "https://107226e94590e6.lhr.life — ushbu havola orqali istalgan joydan, telefondan yoki do‘stlaringiz kompyuteridan to‘g‘ridan-to‘g‘ri kirish mumkin."),
-        ("3-usul: 1-Bosishda Internetga Chiqarish (start_public_web.bat):",
-         "Papkadagi start_public_web.bat faylini bosganda platforma avtomatik ravishda butun dunyo uchun ochiq HTTPS havolaga ulanadi."),
-        ("4-usul: Doimiy 24/7 Bulutli Xosting (Render.com / Docker):",
-         "Loyiha ichida tayyor Dockerfile va render.yaml mavjud. GitHub repozitoriyga push qilib, Render.com ga ulanganda platforma kompyuteringiz o‘chiq bo‘lsa ham 24/7 ishlaydi.")
-    ]
-    for title, desc in methods:
-        p = doc.add_paragraph(style='List Bullet')
-        p.paragraph_format.space_after = Pt(4)
-        run_t = p.add_run(title + " ")
-        run_t.bold = True
-        run_t.font.color.rgb = RGBColor(15, 23, 42)
-        p.add_run(desc)
-
-    # 6. Hisob ma'lumotlari
-    h6 = doc.add_heading("6. Standart Tizim Hisoblari", level=1)
-    h6.paragraph_format.space_before = Pt(14)
-    h6.paragraph_format.space_after = Pt(6)
-    for run in h6.runs:
-        run.font.color.rgb = RGBColor(234, 88, 12)
+        run.font.color.rgb = RGBColor(0, 153, 184)
 
     acc_table = doc.add_table(rows=3, cols=4)
     acc_table.alignment = WD_TABLE_ALIGNMENT.CENTER
@@ -249,12 +213,12 @@ def create_document():
     for c_idx, h in enumerate(acc_headers):
         cell = acc_table.rows[0].cells[c_idx]
         cell.paragraphs[0].add_run(h).bold = True
-        set_cell_background(cell, "FED7AA")
+        set_cell_background(cell, "A5F3FC") # Cyan 200
         set_cell_margins(cell)
 
     acc_rows = [
-        ("Root Admin", "admin@hacktheworld.io", "admin111", "CRM, Foydalanuvchilar, Mashinalar va Audit nazorati"),
-        ("Hacker (Neo)", "neo@hacktheworld.io", "password123", "Laboratoriya ishtirokchisi, Jamoa a’zosi")
+        ("Root Admin", "admin@hacktheworld.io", "admin111", "CRM, Foydalanuvchilar, Mashinalar, IP Audit va Telegram bot nazorati"),
+        ("Hacker (Neo)", "neo@hacktheworld.io", "password123", "Laboratoriya ishtirokchisi, Jamoa a’zosi, Akademiya talabasi")
     ]
     for r_idx, (r, e, pw, d) in enumerate(acc_rows, start=1):
         row = acc_table.rows[r_idx]
@@ -266,11 +230,34 @@ def create_document():
             set_cell_background(c, "F8FAFC")
             set_cell_margins(c)
 
+    # 6. Ishga tushirish usullari
+    h6 = doc.add_heading("6. Ishga Tushirish va Foydalanish Yo‘riqnomasi", level=1)
+    h6.paragraph_format.space_before = Pt(14)
+    h6.paragraph_format.space_after = Pt(6)
+    for run in h6.runs:
+        run.font.color.rgb = RGBColor(0, 153, 184)
+
+    methods = [
+        ("1-usul: Ish Stolidagi Ilova Yorlig‘i orqali (Desktop App):",
+         "Ish stolingizda joylashgan \"Hack The World CTF\" yorlig‘ini ikki marta bosganda server va brauzer avtomatik ochiladi."),
+        ("2-usul: 1-Bosishda Global Internetga Chiqarish (start_public_web.bat):",
+         "Loyihaning papkasidagi start_public_web.bat faylini ishga tushirsangiz, platforma butun dunyo uchun ochiq HTTPS havolaga ulanadi."),
+        ("3-usul: 24/7 Doimiy Bulutli Xosting (Docker / Render.com):",
+         "Loyiha ichidagi Dockerfile va render.yaml yordamida GitHub orqali Render.com ga yuklansa, kompyuter o‘chiq bo‘lsa ham 24/7 ishlaydi.")
+    ]
+    for title, desc in methods:
+        p = doc.add_paragraph(style='List Bullet')
+        p.paragraph_format.space_after = Pt(4)
+        run_t = p.add_run(title + " ")
+        run_t.bold = True
+        run_t.font.color.rgb = RGBColor(15, 23, 42)
+        p.add_run(desc)
+
     # Footer note
     doc.add_paragraph().paragraph_format.space_after = Pt(20)
     footer_p = doc.add_paragraph()
     footer_p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    r_foot = footer_p.add_run("Hujjat Antigravity AI Project Manager tomonidan avtomatik generatsiya qilindi.\nHack The World — Learn, Hack, Dominate.")
+    r_foot = footer_p.add_run("Hujjat Antigravity AI Project Manager tomonidan avtomatik yangilandi.\nHack The World v3.0 — Learn, Hack, Certify, Dominate.")
     r_foot.font.size = Pt(9)
     r_foot.font.italic = True
     r_foot.font.color.rgb = RGBColor(148, 163, 184)

@@ -1,5 +1,6 @@
 /**
  * Hack The World - Authentication & Gatekeeper Logic
+ * Electric Cyan & Matrix Emerald Theme
  */
 
 function initAuth() {
@@ -32,7 +33,7 @@ function showAppScreen() {
   const app = document.getElementById('appContainer');
   if (gate) gate.classList.add('hidden');
   if (app) app.classList.remove('hidden');
-  navigateTo(state.activeTab || 'dashboard');
+  navigateTo(state.activeTab || 'challenges');
 }
 
 async function fetchUserData(userId) {
@@ -65,10 +66,10 @@ function updateAuthUI() {
               ${u.role === 'admin' ? '<i class="fa-solid fa-crown text-amber-400 text-[10px]" title="Platform Admin"></i>' : ''}
               ${u.username}
             </span>
-            <span class="text-[10px] font-mono text-orange-400">${u.points || 0} PTS | ${u.rank || 'Hacker'}</span>
+            <span class="text-[10px] font-mono text-amber-400">${u.points || 0} PTS | ${u.rank || 'Operator'}</span>
           </div>
-          <img onclick="openAvatarModal()" src="${u.avatar || 'https://api.dicebear.com/7.x/bottts/svg?seed=' + u.username}" class="w-9 h-9 rounded-xl bg-[#192336] border border-orange-500/40 p-0.5 cursor-pointer hover:border-orange-400 transition" title="Avatarni o‘zgartirish">
-          <button onclick="handleLogout()" class="text-slate-400 hover:text-red-400 text-sm p-1.5 rounded-lg hover:bg-[#141b29] transition" title="Chiqish">
+          <img onclick="openAvatarModal()" src="${u.avatar || 'https://api.dicebear.com/7.x/bottts/svg?seed=' + u.username}" class="w-9 h-9 rounded-xl bg-[#16161d] border border-red-500/40 p-0.5 cursor-pointer hover:border-red-400 transition" title="Avatarni o‘zgartirish">
+          <button onclick="handleLogout()" class="text-zinc-400 hover:text-red-400 text-sm p-1.5 rounded-lg hover:bg-[#16161d] transition" title="Chiqish">
             <i class="fa-solid fa-arrow-right-from-bracket"></i>
           </button>
         </div>
@@ -110,12 +111,12 @@ function switchGatekeeperTab(tab) {
   if (tab === 'login') {
     loginForm.classList.remove('hidden');
     registerForm.classList.add('hidden');
-    tabLogin.className = 'flex-1 py-2 text-xs font-bold font-mono rounded-lg transition bg-orange-500 text-black shadow-lg shadow-orange-500/20';
+    tabLogin.className = 'flex-1 py-2 text-xs font-bold font-mono rounded-lg transition bg-cyan-500 text-black shadow-lg shadow-cyan-500/20';
     tabRegister.className = 'flex-1 py-2 text-xs font-bold font-mono rounded-lg transition text-slate-400 hover:text-white';
   } else {
     loginForm.classList.add('hidden');
     registerForm.classList.remove('hidden');
-    tabRegister.className = 'flex-1 py-2 text-xs font-bold font-mono rounded-lg transition bg-orange-500 text-black shadow-lg shadow-orange-500/20';
+    tabRegister.className = 'flex-1 py-2 text-xs font-bold font-mono rounded-lg transition bg-cyan-500 text-black shadow-lg shadow-cyan-500/20';
     tabLogin.className = 'flex-1 py-2 text-xs font-bold font-mono rounded-lg transition text-slate-400 hover:text-white';
   }
 }

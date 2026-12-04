@@ -1,12 +1,12 @@
 services:
   - type: web
-    name: hack-the-world-ctf
-    env: node
+    name: g51-red0-ctf
+    runtime: node
     plan: free
-    buildCommand: ""
+    buildCommand: "echo 'No build step required'"
     startCommand: "node server.js"
+    healthCheckPath: /healthz
+    autoDeploy: true
     envVars:
       - key: NODE_ENV
         value: production
-      - key: PORT
-        value: 3000

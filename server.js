@@ -3,11 +3,11 @@ const fs = require('fs');
 const path = require('path');
 const url = require('url');
 
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 3002;
 const DATA_DIR = path.join(__dirname, 'data');
 const PUBLIC_DIR = path.join(__dirname, 'public');
 
-// Helper to read JSON safely
+// Helpers for JSON
 function readJson(filename) {
   try {
     const filePath = path.join(DATA_DIR, filename);
@@ -19,7 +19,6 @@ function readJson(filename) {
   }
 }
 
-// Helper to write JSON safely
 function writeJson(filename, data) {
   try {
     const filePath = path.join(DATA_DIR, filename);
@@ -31,7 +30,7 @@ function writeJson(filename, data) {
   }
 }
 
-// Helper to calculate HTB rank
+// HTB Rank calculation
 function calculateRank(points) {
   if (points >= 3000) return 'Omniscient';
   if (points >= 2000) return 'Elite Hacker';
@@ -40,14 +39,14 @@ function calculateRank(points) {
   return 'Script Kiddie';
 }
 
-// Helper to mask sensitive flags in audit logs
+// Mask sensitive flags in logs
 function maskFlag(flag) {
   if (!flag || typeof flag !== 'string') return '***';
   if (flag.length <= 8) return '****';
   return `${flag.substring(0, 4)}***${flag.substring(flag.length - 3)}`;
 }
 
-// Rate Limiter Memory Store { key: [timestamp, timestamp, ...] }
+// Rate Limiter
 const rateLimitMap = new Map();
 
 function checkRateLimit(key, maxAttempts = 5, windowMs = 60000) {
@@ -66,10 +65,10 @@ function checkRateLimit(key, maxAttempts = 5, windowMs = 60000) {
   return { allowed: true };
 }
 
-// In-memory active machine instances { userId: { machineId, machineName, targetIp, expiresAt } }
+// In-memory active machine instances
 const activeLabs = {};
 
-// Helper to parse request body
+// Parse request body
 function parseBody(req) {
   return new Promise((resolve, reject) => {
     let body = '';
@@ -87,7 +86,7 @@ function parseBody(req) {
   });
 }
 
-// Helper to send JSON response
+// Send JSON response
 function sendJson(res, statusCode, data) {
   res.writeHead(statusCode, {
     'Content-Type': 'application/json',
@@ -98,7 +97,7 @@ function sendJson(res, statusCode, data) {
   res.end(JSON.stringify(data));
 }
 
-// Helper to log user visit
+// Helper to log user visits
 function logVisit(req, username = 'Guest', role = 'guest', page = '/') {
   try {
     const rawIp = req.headers['x-forwarded-for'] || req.socket.remoteAddress || '127.0.0.1';
@@ -126,6 +125,53 @@ function logVisit(req, username = 'Guest', role = 'guest', page = '/') {
   }
 }
 
+// Check and award achievements
+function checkAndAwardAchievements(user) {
+  if (!user.badges) user.badges = [];
+  const newlyAwarded = [];
+
+  // Bloodthirsty
+  const machines = readJson('machines.json');
+  const hasFirstBlood = machines.some(m => 
+    (m.firstBloodUser && m.firstBloodUser.username === user.username) ||
+    (m.firstBloodRoot && m.firstBloodRoot.username === user.username)
+  );
+  if (hasFirstBlood && !user.badges.includes('ach-1')) {
+    user.badges.push('ach-1');
+    newlyAwarded.push('ach-1');
+  }
+
+  // Root King (2+ root solves)
+  const rootSolves = (user.solvedMachines || []).filter(m => m.type === 'root').length;
+  if (rootSolves >= 2 && !user.badges.includes('ach-2')) {
+    user.badges.push('ach-2');
+    newlyAwarded.push('ach-2');
+  }
+
+  // Web Slayer (2+ web solves)
+  const challenges = readJson('challenges.json');
+  const webSolved = (user.solvedChallenges || []).filter(cid => {
+    const ch = challenges.find(c => c.id === cid);
+    return ch && ch.category.toLowerCase() === 'web';
+  }).length;
+  if (webSolved >= 2 && !user.badges.includes('ach-3')) {
+    user.badges.push('ach-3');
+    newlyAwarded.push('ach-3');
+  }
+
+  // Certified Pro (Pro Hacker or Omniscient)
+  if ((user.points || 0) >= 1200 && !user.badges.includes('ach-7')) {
+    user.badges.push('ach-7');
+    if (!user.certificateId) {
+      user.certificateId = `HTW-CERT-2026-${Math.floor(1000 + Math.random() * 9000)}`;
+      user.certificateDate = new Date().toISOString().split('T')[0];
+    }
+    newlyAwarded.push('ach-7');
+  }
+
+  return newlyAwarded;
+}
+
 const server = http.createServer(async (req, res) => {
   const parsedUrl = url.parse(req.url, true);
   const pathname = parsedUrl.pathname;
@@ -140,10 +186,14 @@ const server = http.createServer(async (req, res) => {
     return res.end();
   }
 
+  if (pathname === '/healthz') {
+    return sendJson(res, 200, { status: 'ok', service: 'g51-red0-ctf' });
+  }
+
   // REST API
   if (pathname.startsWith('/api/')) {
     try {
-      // 1. Auth: Login (Admin password is admin111)
+      // 1. Auth: Login
       if (pathname === '/api/auth/login' && method === 'POST') {
         const { email, password } = await parseBody(req);
         const users = readJson('users.json');
@@ -157,6 +207,9 @@ const server = http.createServer(async (req, res) => {
           logVisit(req, email, 'failed_login', '/api/auth/login');
           return sendJson(res, 401, { success: false, message: 'Noto‘g‘ri login yoki parol kiritildi!' });
         }
+
+        checkAndAwardAchievements(user);
+        writeJson('users.json', users);
 
         logVisit(req, user.username, user.role, '/dashboard');
         const safeUser = { ...user };
@@ -191,6 +244,9 @@ const server = http.createServer(async (req, res) => {
           country: 'UZ',
           teamId: null,
           teamName: null,
+          badges: [],
+          academyProgress: [],
+          certificateId: null,
           unlockedHints: [],
           joinedAt: new Date().toISOString(),
           solvedMachines: [],
@@ -212,32 +268,277 @@ const server = http.createServer(async (req, res) => {
         const userId = parsedUrl.query.userId;
         const users = readJson('users.json');
         const user = users.find(u => u.id === userId);
-        if (!user) {
-          return sendJson(res, 404, { success: false, message: 'Foydalanuvchi topilmadi' });
-        }
+        if (!user) return sendJson(res, 404, { success: false, message: 'Foydalanuvchi topilmadi' });
+        
+        checkAndAwardAchievements(user);
+        writeJson('users.json', users);
+
         const safeUser = { ...user };
         delete safeUser.password;
         return sendJson(res, 200, { success: true, user: safeUser });
       }
 
-      // 4. Profile update
-      if (pathname === '/api/profile/update' && method === 'POST') {
-        const { userId, avatar, bio, country } = await parseBody(req);
+      // 4. IN-BROWSER INTERACTIVE TERMINAL EXECUTION ENGINE
+      if (pathname === '/api/terminal/execute' && method === 'POST') {
+        const { command, userId } = await parseBody(req);
+        const cmd = (command || '').trim();
+        const parts = cmd.split(' ');
+        const mainCmd = parts[0].toLowerCase();
+        const arg1 = parts[1] || '';
+
         const users = readJson('users.json');
+        const user = users.find(u => u.id === userId) || { username: 'guest', role: 'user' };
+
+        // Award Terminal Ninja badge
+        if (user && user.badges && !user.badges.includes('ach-5')) {
+          user.badges.push('ach-5');
+          user.points = (user.points || 0) + 20;
+          writeJson('users.json', users);
+        }
+
+        let output = '';
+
+        switch (mainCmd) {
+          case 'help':
+            output = `[+] HACK THE WORLD - KIBER TERMINAL BUYRUQLARI:
+  nmap <ip>         - Target IP bo‘yicha portlar va servislar skaneri
+  ping <ip>         - Tarmoq kechikishi va aloqasini tekshirish
+  whoami            - Joriy login va sessiya identifikatori
+  id                - Foydalanuvchi UID, GID va xavfsizlik guruhlari
+  uname -a          - Linux kernel va operatsion tizim yadrosi
+  curl <url>        - Veb sahifa sarlavhalari va javob kodi
+  sudo -l           - Imtiyozlarni ko‘tarish huquqlari (GTFOBins)
+  ls / dir          - Joriy katalogdagi fayllar ro‘yxati
+  cat <fayl>        - Matnli fayl tarkibini o‘qish
+  ifconfig / ip a   - Virtual VPN tun0 tarmoq interfeysi
+  clear             - Terminal ekranini tozalash`;
+            break;
+
+          case 'whoami':
+            output = `${user.username} (${user.role === 'admin' ? 'root/admin' : 'standard_user'})`;
+            break;
+
+          case 'id':
+            output = `uid=1000(${user.username}) gid=1000(${user.username}) groups=1000(${user.username}),27(sudo),100(users)`;
+            break;
+
+          case 'uname':
+            output = `Linux htw-kali-arena 6.8.0-kali-amd64 #1 SMP PREEMPT_DYNAMIC x86_64 GNU/Linux`;
+            break;
+
+          case 'ifconfig':
+          case 'ip':
+            output = `tun0: flags=4305<UP,POINTOPOINT,RUNNING,NOARP,MULTICAST>  mtu 1500
+        inet 10.10.14.88  netmask 255.255.254.0  destination 10.10.14.88
+        inet6 fe80::a00:27ff:fe4e:66b1  prefixlen 64  scopeid 0x20<link>
+        RX packets 4210  bytes 3140592 (3.1 MB)
+        TX packets 3890  bytes 2940120 (2.9 MB)`;
+            break;
+
+          case 'nmap':
+            if (!arg1) {
+              output = `Xatolik: IP manzilni kiriting! Masalan: nmap 10.10.10.11`;
+            } else {
+              output = `Starting Nmap 7.94 ( https://nmap.org )
+Nmap scan report for target (${arg1})
+Host is up (0.018s latency).
+Not shown: 996 closed tcp ports (reset)
+PORT     STATE SERVICE VERSION
+22/tcp   open  ssh     OpenSSH 8.9p1 Ubuntu 3ubuntu0.6 (Ubuntu Linux; protocol 2.0)
+80/tcp   open  http    Apache httpd 2.4.52 ((Ubuntu))
+| http-methods: GET HEAD POST OPTIONS
+|_http-title: Hack The World Target Portal
+445/tcp  open  netbios Microsoft Windows RPC / SMB
+Service Info: OS: Linux; CPE: cpe:/o:linux:linux_kernel
+
+Nmap done: 1 IP address (1 host up) scanned in 2.14 seconds`;
+            }
+            break;
+
+          case 'ping':
+            if (!arg1) {
+              output = `Xatolik: IP manzilni kiriting! Masalan: ping 10.10.10.11`;
+            } else {
+              output = `PING ${arg1} (${arg1}) 56(84) bytes of data.
+64 bytes from ${arg1}: icmp_seq=1 ttl=64 time=17.2 ms
+64 bytes from ${arg1}: icmp_seq=2 ttl=64 time=16.8 ms
+64 bytes from ${arg1}: icmp_seq=3 ttl=64 time=17.0 ms
+--- ${arg1} ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2003ms`;
+            }
+            break;
+
+          case 'sudo':
+            if (arg1 === '-l') {
+              output = `Matching Defaults entries for ${user.username} on target:
+    env_reset, mail_badpass, secure_path=/usr/local/sbin\\:/usr/local/bin\\:/usr/sbin\\:/usr/bin
+
+User ${user.username} may run the following commands on target:
+    (root) NOPASSWD: /usr/bin/python3 /opt/automation/backup.py
+    (root) NOPASSWD: /usr/bin/systemctl status [Vulnerable to GTFOBins PrivEsc!]`;
+            } else {
+              output = `sudo: ${arg1 || 'buyruq'}: Buyruqni bajarish uchun root paroli talab etiladi.`;
+            }
+            break;
+
+          case 'ls':
+          case 'dir':
+            output = `user.txt  linpeas.sh  backup.sh  id_rsa.pub  app.py  config.json`;
+            break;
+
+          case 'cat':
+            if (arg1 === 'user.txt') {
+              output = `[+] User Flag Topildi: HTW{us3r_fl4g_s4uc3_pwn3d_9918}\n(Buni mashina sahifasidagi 'User Flag' tugmasi orqali topshiring!)`;
+            } else if (arg1 === 'app.py') {
+              output = `import os\nfrom flask import Flask, request\napp = Flask(__name__)\n# VULNERABLE TO SSTI:\n@app.route('/')\ndef index():\n    return render_template_string(request.args.get('name'))`;
+            } else {
+              output = `cat: ${arg1 || 'fayl'}: Fayl topilmadi yoki o‘qish huquqi yo‘q.`;
+            }
+            break;
+
+          case 'curl':
+            output = `HTTP/1.1 200 OK\nServer: Apache/2.4.52\nX-Powered-By: PHP/8.1\nContent-Type: text/html; charset=UTF-8\n\n<!DOCTYPE html><html><head><title>Pwn Arena</title></head><body><h1>Target Active</h1></body></html>`;
+            break;
+
+          default:
+            output = `bash: ${mainCmd}: buyruq topilmadi. Mavjud buyruqlar ro‘yxati uchun 'help' deb yozing.`;
+        }
+
+        return sendJson(res, 200, { success: true, command: cmd, output });
+      }
+
+      // 5. ACHIEVEMENTS & BADGES
+      if (pathname === '/api/achievements' && method === 'GET') {
+        const achievements = readJson('achievements.json');
+        return sendJson(res, 200, { success: true, achievements });
+      }
+
+      // 6. ACADEMY LEARNING PATHS
+      if (pathname === '/api/academy/paths' && method === 'GET') {
+        const academy = readJson('academy.json');
+        return sendJson(res, 200, { success: true, paths: academy });
+      }
+
+      // 7. ACADEMY SUBMIT QUIZ
+      if (pathname === '/api/academy/submit-quiz' && method === 'POST') {
+        const { moduleId, answer, userId } = await parseBody(req);
+        const academy = readJson('academy.json');
+        const users = readJson('users.json');
+
+        let foundQuiz = null;
+        for (const p of academy) {
+          const mod = p.modules.find(m => m.id === moduleId);
+          if (mod) {
+            foundQuiz = mod.quiz;
+            break;
+          }
+        }
+
+        if (!foundQuiz) return sendJson(res, 404, { success: false, message: 'Dars topilmadi' });
+
         const user = users.find(u => u.id === userId);
         if (!user) return sendJson(res, 404, { success: false, message: 'Foydalanuvchi topilmadi' });
 
-        if (avatar) user.avatar = avatar;
-        if (bio !== undefined) user.bio = bio;
-        if (country) user.country = country;
+        if (!user.academyProgress) user.academyProgress = [];
 
-        writeJson('users.json', users);
-        const safeUser = { ...user };
-        delete safeUser.password;
-        return sendJson(res, 200, { success: true, message: 'Profil muvaffaqiyatli yangilandi!', user: safeUser });
+        const isCorrect = answer.trim() === foundQuiz.answer.trim();
+
+        if (isCorrect) {
+          if (!user.academyProgress.includes(moduleId)) {
+            user.academyProgress.push(moduleId);
+            user.points = (user.points || 0) + 15;
+            user.rank = calculateRank(user.points);
+            checkAndAwardAchievements(user);
+            writeJson('users.json', users);
+          }
+
+          const safeUser = { ...user };
+          delete safeUser.password;
+          return sendJson(res, 200, { success: true, message: 'To‘g‘ri javob! +15 ball berildi!', user: safeUser });
+        } else {
+          return sendJson(res, 400, { success: false, message: 'Javob noto‘g‘ri! Nazariyani qayta o‘qib chiqing.' });
+        }
       }
 
-      // 5. Machines list (Zero flag leakage: flags stripped on server)
+      // 8. KING OF THE HILL (KotH Battle Arena)
+      if (pathname === '/api/koth/status' && method === 'GET') {
+        const koth = readJson('koth.json');
+        return sendJson(res, 200, { success: true, koth });
+      }
+
+      if (pathname === '/api/koth/capture' && method === 'POST') {
+        const { flag, userId } = await parseBody(req);
+        const koth = readJson('koth.json');
+        const users = readJson('users.json');
+
+        const user = users.find(u => u.id === userId);
+        if (!user) return sendJson(res, 404, { success: false, message: 'Foydalanuvchi topilmadi' });
+
+        if (flag.trim() === koth.captureFlag) {
+          koth.currentKing = {
+            username: user.username,
+            team: user.teamName || 'Yakka',
+            capturedAt: new Date().toISOString(),
+            defenseSeconds: 0,
+            pointsPerMinute: 10
+          };
+
+          // Update KotH leaderboard
+          let entry = koth.leaderboard.find(l => l.username === user.username);
+          if (!entry) {
+            entry = { username: user.username, team: user.teamName || 'Yakka', heldMinutes: 1, points: 50 };
+            koth.leaderboard.unshift(entry);
+          } else {
+            entry.points += 50;
+            entry.heldMinutes += 5;
+          }
+
+          user.points = (user.points || 0) + 50;
+          user.rank = calculateRank(user.points);
+
+          writeJson('koth.json', koth);
+          writeJson('users.json', users);
+
+          const safeUser = { ...user };
+          delete safeUser.password;
+
+          return sendJson(res, 200, {
+            success: true,
+            message: `👑 QAL’A EGALLANDI! Siz King of the Hill chempionisiz! (+50 pts)`,
+            user: safeUser,
+            koth
+          });
+        } else {
+          return sendJson(res, 400, { success: false, message: 'KotH flagi noto‘g‘ri!' });
+        }
+      }
+
+      // 9. CERTIFICATE DETAILS
+      if (pathname === '/api/certificate' && method === 'GET') {
+        const userId = parsedUrl.query.userId;
+        const users = readJson('users.json');
+        const user = users.find(u => u.id === userId);
+
+        if (!user) return sendJson(res, 404, { success: false, message: 'Foydalanuvchi topilmadi' });
+
+        const certId = user.certificateId || `HTW-CERT-2026-${Math.floor(1000 + Math.random() * 9000)}`;
+        const issueDate = user.certificateDate || new Date().toISOString().split('T')[0];
+
+        return sendJson(res, 200, {
+          success: true,
+          certificate: {
+            certId,
+            fullName: user.username,
+            rank: user.rank,
+            points: user.points,
+            issueDate,
+            organization: "Hack The World Cybersecurity Institute",
+            skills: ["Web Penetration Testing", "Privilege Escalation", "Binary Exploitation", "Network Security"]
+          }
+        });
+      }
+
+      // 10. MACHINES LIST
       if (pathname === '/api/machines' && method === 'GET') {
         const machines = readJson('machines.json');
         const safeMachines = machines.map(m => {
@@ -249,7 +550,7 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 200, { success: true, machines: safeMachines });
       }
 
-      // 6. Spawn Machine Lab (1 hour 30 mins)
+      // 11. SPAWN MACHINE
       if (pathname === '/api/machines/spawn' && method === 'POST') {
         const { machineId, userId } = await parseBody(req);
         const machines = readJson('machines.json');
@@ -271,7 +572,7 @@ const server = http.createServer(async (req, res) => {
         });
       }
 
-      // 7. Reset Machine (Simulated clean state reboot)
+      // 12. RESET MACHINE
       if (pathname === '/api/machines/reset' && method === 'POST') {
         const { machineId, userId } = await parseBody(req);
         const machines = readJson('machines.json');
@@ -284,29 +585,28 @@ const server = http.createServer(async (req, res) => {
 
         return sendJson(res, 200, {
           success: true,
-          message: `${machine.name} qayta ishga tushirildi (Reboot). Holat tozalab yangilandi!`,
+          message: `${machine.name} qayta yuklandi (Reboot). Holat tozalab yangilandi!`,
           lab: activeLabs[userId]
         });
       }
 
-      // 8. Terminate Lab
+      // 13. TERMINATE LAB
       if (pathname === '/api/machines/terminate' && method === 'POST') {
         const { userId } = await parseBody(req);
         if (activeLabs[userId]) delete activeLabs[userId];
         return sendJson(res, 200, { success: true, message: 'Laboratoriya mashinasi to‘xtatildi.' });
       }
 
-      // 9. Submit Machine Flag (Server-Side Validation + Rate Limit + First Blood Bonus + Masked Logging)
+      // 14. SUBMIT MACHINE FLAG
       if (pathname === '/api/machines/submit-flag' && method === 'POST') {
         const { machineId, flagType, flag, userId } = await parseBody(req);
         const clientIp = req.headers['x-forwarded-for'] || req.socket.remoteAddress || '127.0.0.1';
         
-        // P1 Fix: Rate Limiting
         const rateCheck = checkRateLimit(`rate_${userId}_${clientIp}`, 5, 60000);
         if (!rateCheck.allowed) {
           return sendJson(res, 429, {
             success: false,
-            message: `Flag topshirish tezligi oshib ketdi (Anti-Brute Force). Iltimos, ${rateCheck.waitSeconds} soniya kuting!`
+            message: `Flag topshirish tezligi oshib ketdi. Iltimos, ${rateCheck.waitSeconds} soniya kuting!`
           });
         }
 
@@ -333,14 +633,13 @@ const server = http.createServer(async (req, res) => {
 
         const isValid = cleanFlag === expectedFlag;
 
-        // P1 Fix: Masked logging in submissions
         const newSub = {
           id: `sub-${Date.now()}`,
           userId: user.id,
           username: user.username,
           target: `${machine.name} (${flagType.toUpperCase()} Flag)`,
           type: 'machine',
-          flag: maskFlag(cleanFlag), // MASKED!
+          flag: maskFlag(cleanFlag),
           status: isValid ? 'VALID' : 'INVALID',
           pointsAwarded: isValid ? points : 0,
           timestamp: new Date().toISOString()
@@ -350,14 +649,13 @@ const server = http.createServer(async (req, res) => {
 
         if (isValid) {
           let firstBloodNotice = '';
-          // P0 Fix: Atomic First Blood check
           if (flagType === 'user' && !machine.firstBloodUser) {
             machine.firstBloodUser = { username: user.username, time: new Date().toISOString() };
-            points += 10; // First Blood Bonus
+            points += 10;
             firstBloodNotice = ' 🩸 FIRST BLOOD! Siz birinchi bo‘lib yechdingiz (+10 bonus)!';
           } else if (flagType === 'root' && !machine.firstBloodRoot) {
             machine.firstBloodRoot = { username: user.username, time: new Date().toISOString() };
-            points += 10; // First Blood Bonus
+            points += 10;
             firstBloodNotice = ' 🩸 FIRST BLOOD ROOT! Siz birinchi bo‘lib yechdingiz (+10 bonus)!';
           }
 
@@ -367,7 +665,6 @@ const server = http.createServer(async (req, res) => {
           user.rank = calculateRank(user.points);
           machine.solves = (machine.solves || 0) + 1;
 
-          // Team point sync
           if (user.teamId) {
             const teams = readJson('teams.json');
             const team = teams.find(t => t.id === user.teamId);
@@ -379,6 +676,7 @@ const server = http.createServer(async (req, res) => {
             }
           }
 
+          checkAndAwardAchievements(user);
           writeJson('users.json', users);
           writeJson('machines.json', machines);
 
@@ -395,12 +693,10 @@ const server = http.createServer(async (req, res) => {
         }
       }
 
-      // 10. Submit Write-up Proof of Work
+      // 15. SUBMIT WRITE-UP
       if (pathname === '/api/writeups/submit' && method === 'POST') {
         const { targetId, title, content, userId } = await parseBody(req);
-        if (!title || !content || !userId) {
-          return sendJson(res, 400, { success: false, message: 'Write-up sarlavhasi va matnini to‘ldiring!' });
-        }
+        if (!title || !content || !userId) return sendJson(res, 400, { success: false, message: 'Ma’lumotlar to‘liq emas' });
 
         const machines = readJson('machines.json');
         const users = readJson('users.json');
@@ -420,21 +716,47 @@ const server = http.createServer(async (req, res) => {
         });
 
         writeJson('machines.json', machines);
-        return sendJson(res, 200, { success: true, message: 'Write-up muvaffaqiyatli topshirildi!' });
+        return sendJson(res, 200, { success: true, message: 'Write-up topshirildi!' });
       }
 
-      // 11. Challenges list (Zero flag leakage)
+      // 16. CHALLENGES LIST (with optional category, difficulty, search filters)
       if (pathname === '/api/challenges' && method === 'GET') {
-        const challenges = readJson('challenges.json');
+        let challenges = readJson('challenges.json');
+        const { category, difficulty, q } = parsedUrl.query || {};
+
+        const topicCounts = {};
+        challenges.forEach(c => {
+          const cat = c.category || 'General';
+          topicCounts[cat] = (topicCounts[cat] || 0) + 1;
+        });
+
+        if (category && category !== 'All') {
+          challenges = challenges.filter(c => (c.category || '').toLowerCase() === String(category).toLowerCase());
+        }
+        if (difficulty && difficulty !== 'All') {
+          challenges = challenges.filter(c => (c.difficulty || '').toLowerCase() === String(difficulty).toLowerCase());
+        }
+        if (q) {
+          const needle = String(q).toLowerCase();
+          challenges = challenges.filter(c =>
+            `${c.title || ''} ${c.category || ''} ${c.description || ''} ${c.id || ''}`.toLowerCase().includes(needle)
+          );
+        }
+
         const safeChallenges = challenges.map(c => {
           const copy = { ...c };
           delete copy.flag;
           return copy;
         });
-        return sendJson(res, 200, { success: true, challenges: safeChallenges });
+        return sendJson(res, 200, {
+          success: true,
+          total: safeChallenges.length,
+          topics: topicCounts,
+          challenges: safeChallenges
+        });
       }
 
-      // 12. Unlock Hint with point deduction
+      // 17. UNLOCK HINT
       if (pathname === '/api/challenges/unlock-hint' && method === 'POST') {
         const { challengeId, userId } = await parseBody(req);
         const challenges = readJson('challenges.json');
@@ -469,7 +791,7 @@ const server = http.createServer(async (req, res) => {
         });
       }
 
-      // 13. Submit Challenge Flag (Server-Side Validation + Rate Limit + First Blood)
+      // 18. SUBMIT CHALLENGE FLAG
       if (pathname === '/api/challenges/submit-flag' && method === 'POST') {
         const { challengeId, flag, userId } = await parseBody(req);
         const clientIp = req.headers['x-forwarded-for'] || req.socket.remoteAddress || '127.0.0.1';
@@ -505,7 +827,7 @@ const server = http.createServer(async (req, res) => {
           username: user.username,
           target: challenge.title,
           type: 'challenge',
-          flag: maskFlag(cleanFlag), // MASKED!
+          flag: maskFlag(cleanFlag),
           status: isValid ? 'VALID' : 'INVALID',
           pointsAwarded: isValid ? challenge.points : 0,
           timestamp: new Date().toISOString()
@@ -517,11 +839,10 @@ const server = http.createServer(async (req, res) => {
           let points = challenge.points;
           let firstBloodNotice = '';
 
-          // Atomic First Blood
           if (!challenge.firstBlood) {
             challenge.firstBlood = { username: user.username, time: new Date().toISOString() };
             points += 10;
-            firstBloodNotice = ' 🩸 FIRST BLOOD! Siz ushbu masalani birinchi bo‘lib yechdingiz (+10 bonus)!';
+            firstBloodNotice = ' 🩸 FIRST BLOOD! Siz birinchi bo‘lib yechdingiz (+10 bonus)!';
           }
 
           if (!user.solvedChallenges) user.solvedChallenges = [];
@@ -541,6 +862,7 @@ const server = http.createServer(async (req, res) => {
             }
           }
 
+          checkAndAwardAchievements(user);
           writeJson('users.json', users);
           writeJson('challenges.json', challenges);
 
@@ -549,7 +871,7 @@ const server = http.createServer(async (req, res) => {
 
           return sendJson(res, 200, {
             success: true,
-            message: `Ajoyib! To‘g‘ri flag! +${points} ochko taqdim etildi!${firstBloodNotice}`,
+            message: `Flag to‘g‘ri! +${points} ochko taqdim etildi!${firstBloodNotice}`,
             user: safeUser
           });
         } else {
@@ -557,7 +879,7 @@ const server = http.createServer(async (req, res) => {
         }
       }
 
-      // 14. Leaderboard (with Scoreboard Freeze support)
+      // 19. LEADERBOARD
       if (pathname === '/api/leaderboard' && method === 'GET') {
         const config = readJson('config.json');
         const users = readJson('users.json');
@@ -574,6 +896,8 @@ const server = http.createServer(async (req, res) => {
             avatar: u.avatar,
             country: u.country || 'UZ',
             teamName: u.teamName || 'Yakka',
+            badgesCount: (u.badges || []).length,
+            certificateId: u.certificateId,
             machinesCount: (u.solvedMachines || []).length,
             challengesCount: (u.solvedChallenges || []).length,
             bio: u.bio
@@ -596,17 +920,15 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 200, {
           success: true,
           isFrozen: config.scoreboardFrozen || false,
-          freezeTime: config.freezeTime,
           leaderboard: individual,
           teams: teamsList
         });
       }
 
-      // 15. Toggle Scoreboard Freeze (Admin)
+      // 20. SCOREBOARD FREEZE
       if (pathname === '/api/crm/config/toggle-freeze' && method === 'POST') {
         const config = readJson('config.json');
         config.scoreboardFrozen = !config.scoreboardFrozen;
-        config.freezeTime = config.scoreboardFrozen ? new Date().toISOString() : null;
         writeJson('config.json', config);
         return sendJson(res, 200, {
           success: true,
@@ -615,7 +937,7 @@ const server = http.createServer(async (req, res) => {
         });
       }
 
-      // 16. Teams Management
+      // 21. TEAMS LIST & MANAGEMENT
       if (pathname === '/api/teams' && method === 'GET') {
         const teams = readJson('teams.json');
         return sendJson(res, 200, { success: true, teams });
@@ -652,6 +974,9 @@ const server = http.createServer(async (req, res) => {
         user.teamId = newTeam.id;
         user.teamName = newTeam.name;
 
+        // Squad Leader achievement
+        if (!user.badges.includes('ach-6')) user.badges.push('ach-6');
+
         writeJson('teams.json', teams);
         writeJson('users.json', users);
 
@@ -678,6 +1003,8 @@ const server = http.createServer(async (req, res) => {
 
         user.teamId = team.id;
         user.teamName = team.name;
+
+        if (!user.badges.includes('ach-6')) user.badges.push('ach-6');
 
         writeJson('teams.json', teams);
         writeJson('users.json', users);
@@ -710,7 +1037,7 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 200, { success: true, message: 'Jamoani tark etdingiz.', user: safeUser });
       }
 
-      // 17. Visits Log
+      // 22. VISITS
       if (pathname === '/api/visits' && method === 'GET') {
         const visits = readJson('visits.json');
         return sendJson(res, 200, { success: true, visits: visits.slice(0, 100) });
@@ -722,19 +1049,29 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 200, { success: true });
       }
 
-      // 18. CRM: Create User with custom credentials
+      // 23. CRM USERS
+      if (pathname === '/api/crm/users' && method === 'GET') {
+        const users = readJson('users.json');
+        const safeUsers = users.map(u => {
+          const copy = { ...u };
+          delete copy.password;
+          return copy;
+        });
+        return sendJson(res, 200, { success: true, users: safeUsers });
+      }
+
       if (pathname === '/api/crm/users/create' && method === 'POST') {
         const { username, email, password, role, points } = await parseBody(req);
         if (!username || !email || !password) {
-          return sendJson(res, 400, { success: false, message: 'Username, Email va Parol to‘ldirilishi shart!' });
+          return sendJson(res, 400, { success: false, message: 'Barcha maydonlarni to‘ldiring!' });
         }
 
         const users = readJson('users.json');
         if (users.some(u => u.username.toLowerCase() === username.toLowerCase())) {
-          return sendJson(res, 400, { success: false, message: 'Bu username mavjud!' });
+          return sendJson(res, 400, { success: false, message: 'Bu username band!' });
         }
         if (users.some(u => u.email.toLowerCase() === email.toLowerCase())) {
-          return sendJson(res, 400, { success: false, message: 'Bu email mavjud!' });
+          return sendJson(res, 400, { success: false, message: 'Bu email band!' });
         }
 
         const userPoints = parseInt(points) || 0;
@@ -750,11 +1087,14 @@ const server = http.createServer(async (req, res) => {
           country: 'UZ',
           teamId: null,
           teamName: null,
+          badges: [],
+          academyProgress: [],
+          certificateId: null,
           unlockedHints: [],
           joinedAt: new Date().toISOString(),
           solvedMachines: [],
           solvedChallenges: [],
-          bio: 'Admin tomonidan qo‘shilgan foydalanuvchi.'
+          bio: 'Admin tomonidan yaratilgan hisob.'
         };
 
         users.push(newUser);
@@ -765,7 +1105,7 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 201, { success: true, message: `Foydalanuvchi qo‘shildi! Parol: ${password}`, user: safeUser });
       }
 
-      // 19. Global Stats
+      // 24. GLOBAL STATS
       if (pathname === '/api/stats' && method === 'GET') {
         const users = readJson('users.json');
         const machines = readJson('machines.json');
@@ -790,29 +1130,7 @@ const server = http.createServer(async (req, res) => {
         });
       }
 
-      // 20. CRM: Get All Users
-      if (pathname === '/api/crm/users' && method === 'GET') {
-        const users = readJson('users.json');
-        const safeUsers = users.map(u => {
-          const copy = { ...u };
-          delete copy.password;
-          return copy;
-        });
-        return sendJson(res, 200, { success: true, users: safeUsers });
-      }
-
-      // 21. CRM: Toggle User Role
-      if (pathname === '/api/crm/users/role' && method === 'POST') {
-        const { targetUserId, newRole } = await parseBody(req);
-        const users = readJson('users.json');
-        const user = users.find(u => u.id === targetUserId);
-        if (!user) return sendJson(res, 404, { success: false, message: 'Foydalanuvchi topilmadi' });
-        user.role = newRole;
-        writeJson('users.json', users);
-        return sendJson(res, 200, { success: true, message: `Rol ${newRole} ga o‘zgartirildi!` });
-      }
-
-      // 22. CRM: Create Machine
+      // 25. CRM MACHINES & CHALLENGES
       if (pathname === '/api/crm/machines' && method === 'POST') {
         const body = await parseBody(req);
         const machines = readJson('machines.json');
@@ -827,7 +1145,7 @@ const server = http.createServer(async (req, res) => {
           rootPoints: Math.ceil((parseInt(body.points) || 20) / 2),
           ip: body.ip || `10.10.10.${Math.floor(Math.random() * 200) + 20}`,
           avatar: body.avatar || 'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=200&auto=format&fit=crop&q=60',
-          description: body.description || 'Custom CTF Machine added via CRM.',
+          description: body.description || 'Custom CTF Machine.',
           tags: body.tags ? body.tags.split(',').map(t => t.trim()) : ['CTF', 'Lab'],
           rating: 5.0,
           solves: 0,
@@ -841,10 +1159,9 @@ const server = http.createServer(async (req, res) => {
 
         machines.push(newMachine);
         writeJson('machines.json', machines);
-        return sendJson(res, 201, { success: true, message: 'Yangi mashina muvaffaqiyatli qo‘shildi!', machine: newMachine });
+        return sendJson(res, 201, { success: true, message: 'Mashina qo‘shildi!', machine: newMachine });
       }
 
-      // 23. CRM: Create Challenge
       if (pathname === '/api/crm/challenges' && method === 'POST') {
         const body = await parseBody(req);
         const challenges = readJson('challenges.json');
@@ -858,8 +1175,8 @@ const server = http.createServer(async (req, res) => {
           hintCost: 5,
           solves: 0,
           firstBlood: null,
-          description: body.description || 'Custom challenge added via CRM.',
-          hint: body.hint || 'No hints yet.',
+          description: body.description || 'Custom challenge.',
+          hint: body.hint || 'No hints.',
           flag: body.flag || `HTW{ch_custom_${Math.random().toString(36).substring(7)}}`,
           downloadUrl: '#',
           author: body.author || 'Admin'
@@ -867,16 +1184,16 @@ const server = http.createServer(async (req, res) => {
 
         challenges.push(newChallenge);
         writeJson('challenges.json', challenges);
-        return sendJson(res, 201, { success: true, message: 'Yangi challenge muvaffaqiyatli qo‘shildi!', challenge: newChallenge });
+        return sendJson(res, 201, { success: true, message: 'Challenge qo‘shildi!', challenge: newChallenge });
       }
 
-      // 24. CRM: Submission Logs (with masked flags)
+      // 26. CRM LOGS
       if (pathname === '/api/crm/logs' && method === 'GET') {
         const submissions = readJson('submissions.json');
         return sendJson(res, 200, { success: true, logs: submissions.slice(0, 50) });
       }
 
-      // 25. VPN: Download .ovpn
+      // 27. VPN DOWNLOAD
       if (pathname === '/api/vpn/download' && method === 'GET') {
         const username = parsedUrl.query.username || 'hacker';
         const ovpnContent = `client
@@ -969,11 +1286,10 @@ MIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQC6...
   });
 });
 
-server.listen(PORT, () => {
+const HOST = '0.0.0.0';
+server.listen(PORT, HOST, () => {
   console.log(`====================================================`);
-  console.log(`  🔥 HACK THE WORLD (HTW) ENTERPRISE CTF ONLINE!   `);
-  console.log(`  🛡️  Zero-Leak Flag Engine & Atomic First Blood 🩸 `);
-  console.log(`  ⚡ Anti-Brute-Force Rate Limiting Active          `);
-  console.log(`  🌐 Server: http://localhost:${PORT}               `);
+  console.log(`  G51 RED 0 — TACTICAL CYBER RANGE & CTF ARENA v3.0`);
+  console.log(`  Listening on http://${HOST}:${PORT}`);
   console.log(`====================================================`);
 });

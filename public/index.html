@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Hack The World (HTW) - Cyber CTF & Lab Platform</title>
-  
+  <title>G51 RED 0 — Tactical Cyber Range & CTF Arena</title>
+
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -13,14 +13,17 @@
       theme: {
         extend: {
           colors: {
-            orange: {
-              400: '#ff8826',
-              500: '#ff6a00',
-              600: '#ea580c',
+            obsidian: {
+              950: '#09090b',
+              900: '#101014',
+              850: '#14141b',
+              800: '#181820',
+              700: '#252530'
             },
-            amber: {
-              400: '#ffb700',
-              500: '#f59e0b'
+            crimson: {
+              400: '#f87171',
+              500: '#ef4444',
+              600: '#dc2626'
             }
           }
         }
@@ -28,47 +31,78 @@
     }
   </script>
 
-  <!-- FontAwesome & Google Fonts -->
+  <!-- Icons & Charts -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  
-  <!-- Chart.js & Confetti -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
 
-  <!-- Custom Styles (Cyber Orange) -->
+  <!-- G51 Red 0 Obsidian & Crimson Ops Stylesheet -->
   <link rel="stylesheet" href="/css/style.css">
 </head>
-<body class="bg-[#07090e] text-slate-100 cyber-grid min-h-screen flex flex-col selection:bg-orange-500 selection:text-black">
+<body class="bg-[#09090b] text-zinc-100 tactical-bg min-h-screen flex flex-col selection:bg-red-500 selection:text-white">
 
-  <!-- ========================================== -->
-  <!-- 1. GATEKEEPER LOGIN PORTAL (Tizimga kirmaganlar uchun faqat shu ko'rinadi) -->
-  <!-- ========================================== -->
-  <div id="gatekeeperPortal" class="fixed inset-0 z-50 bg-[#07090e] flex items-center justify-center p-4">
-    <div class="relative w-full max-w-md">
-      <!-- Glow effect behind -->
-      <div class="absolute -inset-1 bg-gradient-to-r from-orange-600 via-amber-500 to-orange-600 rounded-3xl blur-xl opacity-20 pointer-events-none"></div>
+  <!-- ========================================================= -->
+  <!-- 1. GATEKEEPER PORTAL (Split Tactical Entry Screen)        -->
+  <!-- ========================================================= -->
+  <div id="gatekeeperPortal" class="fixed inset-0 z-50 bg-[#09090b] tactical-bg flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 rounded-3xl overflow-hidden border border-[#252530] bg-[#101014] shadow-2xl">
 
-      <div class="relative bg-[#0d121d] border border-orange-500/40 rounded-3xl overflow-hidden shadow-2xl p-6 md:p-8 space-y-6">
-        
-        <!-- Header Branding -->
-        <div class="text-center space-y-2">
-          <div class="w-14 h-14 mx-auto rounded-2xl bg-orange-500/10 border border-orange-500/40 flex items-center justify-center glow-orange">
-            <i class="fa-solid fa-skull-crossbones text-orange-500 text-2xl"></i>
+      <!-- Left Column: Mission Briefing & Track Overview -->
+      <div class="lg:col-span-6 p-8 md:p-10 bg-gradient-to-br from-[#14141b] via-[#101014] to-[#1a0d10] border-b lg:border-b-0 lg:border-r border-[#252530] flex flex-col justify-between space-y-8">
+        <div class="space-y-5">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-500/10 border border-red-500/30 text-red-400 text-[11px] font-mono font-semibold">
+            <span class="w-2 h-2 rounded-full bg-red-500 pulse-dot"></span>
+            G51 RED 0 // CYBER RANGE v3.0
           </div>
-          <h1 class="font-orbitron font-extrabold text-2xl md:text-3xl tracking-wider bg-gradient-to-r from-orange-500 via-amber-400 to-orange-500 bg-clip-text text-transparent">
-            HACK THE WORLD
-          </h1>
-          <p class="text-xs font-mono text-slate-400">
-            Kiberxavfsizlik va CTF terminaliga kirish
-          </p>
+
+          <div class="space-y-2">
+            <h1 class="font-display font-bold text-3xl md:text-4xl text-white leading-tight">
+              Tactical CTF &amp; <span class="text-red-500">Systems Lab</span>
+            </h1>
+            <p class="text-sm text-zinc-400 leading-relaxed">
+              Linux, Windows, Tarmoq asoslari, Bash, Python, PowerShell va tarmoq servislari bo‘yicha 11 ta modul va 220 ta mantiqiy topshiriqdan iborat o‘quv poligoni.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 text-xs font-mono">
+          <div class="p-3.5 rounded-2xl bg-[#09090b]/80 border border-[#252530]">
+            <div class="text-red-400 font-bold text-lg font-display">11</div>
+            <div class="text-zinc-400 mt-0.5">G51 Red 0 Modullari</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-[#09090b]/80 border border-[#252530]">
+            <div class="text-amber-400 font-bold text-lg font-display">220</div>
+            <div class="text-zinc-400 mt-0.5">Mantiqiy CTF Topshiriq</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-[#09090b]/80 border border-[#252530]">
+            <div class="text-emerald-400 font-bold text-lg font-display">LIVE</div>
+            <div class="text-zinc-400 mt-0.5">Web Terminal &amp; Labs</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-[#09090b]/80 border border-[#252530]">
+            <div class="text-zinc-200 font-bold text-lg font-display">CRM</div>
+            <div class="text-zinc-400 mt-0.5">Reyting &amp; Sertifikat</div>
+          </div>
+        </div>
+
+        <div class="text-[11px] font-mono text-zinc-500 flex items-center justify-between pt-2 border-t border-[#252530]">
+          <span>STATUS: OPERATIONAL</span>
+          <span class="text-red-400">RED-0 CURRICULUM</span>
+        </div>
+      </div>
+
+      <!-- Right Column: Authentication Panel -->
+      <div class="lg:col-span-6 p-8 md:p-10 flex flex-col justify-center space-y-6">
+        <div>
+          <h2 class="font-display font-bold text-xl text-white">Operator Kirishi</h2>
+          <p class="text-xs text-zinc-400 font-mono mt-1">Shaxsiy kabinetingizga kiring yoki yangi profil oching</p>
         </div>
 
         <!-- Auth Switch Tabs -->
-        <div class="flex border-b border-[#222d42] bg-[#090d14] rounded-xl p-1">
-          <button id="gateTabLogin" onclick="switchGatekeeperTab('login')" class="flex-1 py-2 text-xs font-bold font-mono rounded-lg transition bg-orange-500 text-black shadow-lg shadow-orange-500/20">
+        <div class="grid grid-cols-2 gap-1 bg-[#09090b] border border-[#252530] rounded-xl p-1">
+          <button id="gateTabLogin" onclick="switchGatekeeperTab('login')" class="py-2 text-xs font-bold font-mono rounded-lg transition bg-red-500 text-white">
             <i class="fa-solid fa-key mr-1.5"></i> Kirish
           </button>
-          <button id="gateTabRegister" onclick="switchGatekeeperTab('register')" class="flex-1 py-2 text-xs font-bold font-mono rounded-lg transition text-slate-400 hover:text-white">
+          <button id="gateTabRegister" onclick="switchGatekeeperTab('register')" class="py-2 text-xs font-bold font-mono rounded-lg transition text-zinc-400 hover:text-white">
             <i class="fa-solid fa-user-plus mr-1.5"></i> Ro‘yxatdan o‘tish
           </button>
         </div>
@@ -76,44 +110,44 @@
         <!-- Login Form -->
         <div id="gateLoginForm" class="space-y-4">
           <div>
-            <label class="block text-xs font-mono text-slate-400 uppercase mb-1.5">Email yoki Username</label>
+            <label class="block text-[11px] font-mono text-zinc-400 uppercase mb-1.5">Email yoki Username</label>
             <div class="relative">
-              <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-500 font-mono text-xs">
-                <i class="fa-solid fa-terminal text-orange-500"></i>
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-zinc-500 text-xs">
+                <i class="fa-solid fa-user-shield text-red-400"></i>
               </span>
-              <input type="text" id="gateEmail" placeholder="admin@hacktheworld.io" class="w-full pl-9 pr-3 py-2.5 bg-[#090d14] border border-[#222d42] rounded-xl text-white font-mono text-xs focus:outline-none focus:border-orange-500 transition">
+              <input type="text" id="gateEmail" placeholder="admin@hacktheworld.io" class="w-full pl-10 pr-3 py-2.5 bg-[#09090b] border border-[#252530] rounded-xl text-white font-mono text-xs focus:outline-none focus:border-red-500 transition">
             </div>
           </div>
 
           <div>
-            <label class="block text-xs font-mono text-slate-400 uppercase mb-1.5">Parol</label>
+            <label class="block text-[11px] font-mono text-zinc-400 uppercase mb-1.5">Parol</label>
             <div class="relative">
-              <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-500 text-xs">
-                <i class="fa-solid fa-lock text-orange-500"></i>
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-zinc-500 text-xs">
+                <i class="fa-solid fa-lock text-red-400"></i>
               </span>
-              <input type="password" id="gatePassword" placeholder="••••••••••••" class="w-full pl-9 pr-3 py-2.5 bg-[#090d14] border border-[#222d42] rounded-xl text-white font-mono text-xs focus:outline-none focus:border-orange-500 transition">
+              <input type="password" id="gatePassword" placeholder="••••••••••••" class="w-full pl-10 pr-3 py-2.5 bg-[#09090b] border border-[#252530] rounded-xl text-white font-mono text-xs focus:outline-none focus:border-red-500 transition">
             </div>
           </div>
 
-          <button onclick="handleGatekeeperLogin()" class="w-full py-3 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-black font-extrabold rounded-xl text-xs transition font-mono shadow-lg shadow-orange-500/25 flex items-center justify-center gap-2">
-            <i class="fa-solid fa-right-to-bracket"></i> TERMINALGA KIRISH
+          <button onclick="handleGatekeeperLogin()" class="w-full py-3 bg-red-500 hover:bg-red-600 text-white font-bold rounded-xl text-xs transition font-mono flex items-center justify-center gap-2 shadow-lg shadow-red-500/20">
+            <i class="fa-solid fa-right-to-bracket"></i> POLIGONGA KIRISH
           </button>
 
-          <!-- Quick 1-Click Demo Accounts -->
-          <div class="pt-3 border-t border-[#222d42]">
-            <div class="text-[11px] font-mono text-slate-400 mb-2">Tezkor 1-bosishda demo kirish:</div>
-            <div class="grid grid-cols-2 gap-2 text-xs font-mono">
-              <button onclick="fillGateDemo('admin')" class="p-2.5 rounded-xl bg-[#141b29] hover:bg-[#1b2538] text-left border border-orange-500/30 transition">
-                <div class="text-orange-400 font-bold flex items-center gap-1">
+          <!-- Quick Demo Accounts -->
+          <div class="pt-4 border-t border-[#252530]">
+            <div class="text-[11px] font-mono text-zinc-500 mb-2.5">Tezkor demo kirish:</div>
+            <div class="grid grid-cols-2 gap-2.5 text-xs font-mono">
+              <button onclick="fillGateDemo('admin')" class="p-2.5 rounded-xl bg-[#16161d] hover:bg-[#1e1e28] text-left border border-[#252530] hover:border-red-500/50 transition">
+                <div class="text-red-400 font-bold flex items-center gap-1.5">
                   <i class="fa-solid fa-crown text-[10px]"></i> Admin (Root)
                 </div>
-                <div class="text-[10px] text-slate-400">admin111</div>
+                <div class="text-[10px] text-zinc-500 mt-0.5">admin111</div>
               </button>
-              <button onclick="fillGateDemo('hacker')" class="p-2.5 rounded-xl bg-[#141b29] hover:bg-[#1b2538] text-left border border-amber-500/30 transition">
-                <div class="text-amber-400 font-bold flex items-center gap-1">
-                  <i class="fa-solid fa-user-ninja text-[10px]"></i> Neo (Hacker)
+              <button onclick="fillGateDemo('hacker')" class="p-2.5 rounded-xl bg-[#16161d] hover:bg-[#1e1e28] text-left border border-[#252530] hover:border-amber-500/50 transition">
+                <div class="text-amber-400 font-bold flex items-center gap-1.5">
+                  <i class="fa-solid fa-user-ninja text-[10px]"></i> Neo (Operator)
                 </div>
-                <div class="text-[10px] text-slate-400">password123</div>
+                <div class="text-[10px] text-zinc-500 mt-0.5">password123</div>
               </button>
             </div>
           </div>
@@ -122,235 +156,369 @@
         <!-- Register Form -->
         <div id="gateRegisterForm" class="space-y-4 hidden">
           <div>
-            <label class="block text-xs font-mono text-slate-400 uppercase mb-1.5">Hacker Handle / Username</label>
-            <input type="text" id="gateRegUsername" placeholder="cyber_warrior" class="w-full px-3 py-2 bg-[#090d14] border border-[#222d42] rounded-xl text-white font-mono text-xs focus:outline-none focus:border-orange-500">
+            <label class="block text-[11px] font-mono text-zinc-400 uppercase mb-1.5">Operator Handle / Username</label>
+            <input type="text" id="gateRegUsername" placeholder="red0_operator" class="w-full px-3.5 py-2.5 bg-[#09090b] border border-[#252530] rounded-xl text-white font-mono text-xs focus:outline-none focus:border-red-500">
           </div>
 
           <div>
-            <label class="block text-xs font-mono text-slate-400 uppercase mb-1.5">Email Manzil</label>
-            <input type="email" id="gateRegEmail" placeholder="you@hacktheworld.io" class="w-full px-3 py-2 bg-[#090d14] border border-[#222d42] rounded-xl text-white font-mono text-xs focus:outline-none focus:border-orange-500">
+            <label class="block text-[11px] font-mono text-zinc-400 uppercase mb-1.5">Email Manzil</label>
+            <input type="email" id="gateRegEmail" placeholder="operator@g51red0.io" class="w-full px-3.5 py-2.5 bg-[#09090b] border border-[#252530] rounded-xl text-white font-mono text-xs focus:outline-none focus:border-red-500">
           </div>
 
           <div>
-            <label class="block text-xs font-mono text-slate-400 uppercase mb-1.5">Parol</label>
-            <input type="password" id="gateRegPassword" placeholder="••••••••••••" class="w-full px-3 py-2 bg-[#090d14] border border-[#222d42] rounded-xl text-white font-mono text-xs focus:outline-none focus:border-orange-500">
+            <label class="block text-[11px] font-mono text-zinc-400 uppercase mb-1.5">Parol</label>
+            <input type="password" id="gateRegPassword" placeholder="••••••••••••" class="w-full px-3.5 py-2.5 bg-[#09090b] border border-[#252530] rounded-xl text-white font-mono text-xs focus:outline-none focus:border-red-500">
           </div>
 
-          <button onclick="handleGatekeeperRegister()" class="w-full py-3 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-black font-extrabold rounded-xl text-xs transition font-mono shadow-lg shadow-orange-500/25 flex items-center justify-center gap-2">
+          <button onclick="handleGatekeeperRegister()" class="w-full py-3 bg-red-500 hover:bg-red-600 text-white font-bold rounded-xl text-xs transition font-mono flex items-center justify-center gap-2 shadow-lg shadow-red-500/20">
             <i class="fa-solid fa-user-check"></i> RO‘YXATDAN O‘TISH
           </button>
         </div>
-
       </div>
     </div>
   </div>
 
-  <!-- ========================================== -->
-  <!-- 2. MAIN APPLICATION (Tizimga kirgach to‘liq ochiladi) -->
-  <!-- ========================================== -->
+  <!-- ========================================================= -->
+  <!-- 2. MAIN APPLICATION SHELL                                 -->
+  <!-- ========================================================= -->
   <div id="appContainer" class="min-h-screen flex flex-col hidden">
-    
-    <!-- TOP NAVIGATION HEADER -->
-    <header class="h-16 border-b border-[#222d42] bg-[#0d121d]/95 backdrop-blur sticky top-0 z-40 px-4 lg:px-6 flex items-center justify-between">
-      <!-- Logo & Brand -->
-      <div class="flex items-center space-x-3">
-        <button id="sidebarToggleBtn" class="lg:hidden text-slate-400 hover:text-white p-2">
-          <i class="fa-solid fa-bars text-xl"></i>
+
+    <!-- TOP COMMAND BAR -->
+    <header class="h-16 border-b border-[#252530] bg-[#101014]/95 backdrop-blur-md sticky top-0 z-40 px-4 lg:px-6 flex items-center justify-between gap-4">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <button id="sidebarToggleBtn" class="lg:hidden text-zinc-400 hover:text-white p-2 rounded-lg hover:bg-[#181820]">
+          <i class="fa-solid fa-bars text-lg"></i>
         </button>
-        <div class="flex items-center space-x-2.5 cursor-pointer" onclick="navigateTo('dashboard')">
-          <div class="w-10 h-10 rounded-xl bg-orange-500/10 border border-orange-500/40 flex items-center justify-center glow-orange">
-            <i class="fa-solid fa-skull-crossbones text-orange-500 text-xl"></i>
+
+        <div class="flex items-center gap-3 cursor-pointer" onclick="navigateTo('challenges')">
+          <div class="w-9 h-9 rounded-xl bg-red-500/15 border border-red-500/40 flex items-center justify-center">
+            <i class="fa-solid fa-crosshairs text-red-500 text-base"></i>
           </div>
           <div>
-            <div class="font-orbitron font-extrabold text-lg tracking-wider bg-gradient-to-r from-orange-500 via-amber-400 to-orange-500 bg-clip-text text-transparent flex items-center gap-1.5">
-              HACK THE WORLD
-              <span class="text-[10px] px-1.5 py-0.5 rounded bg-orange-500/20 text-orange-400 font-mono border border-orange-500/40">PRO</span>
+            <div class="font-display font-bold text-base md:text-lg text-white flex items-center gap-2 leading-none">
+              G51 RED 0
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-red-500/15 text-red-400 font-mono border border-red-500/30">RANGE v3</span>
             </div>
-            <div class="text-[11px] text-slate-400 font-mono tracking-tight -mt-0.5">
-              Next-Gen CTF & Lab Platform
+            <div class="text-[11px] text-zinc-500 font-mono mt-0.5 hidden sm:block">
+              Tactical Cyber &amp; Systems CTF Platform
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Active Lab Floating Status (1h 30m Countdown) -->
-      <div id="topActiveLabBar" class="hidden md:flex items-center space-x-3 px-3.5 py-1.5 bg-[#141b29] border border-orange-500/40 rounded-xl text-xs font-mono">
-        <span class="w-2.5 h-2.5 rounded-full bg-orange-500 radar-dot-orange"></span>
-        <span class="text-slate-300">LAB: <strong id="topLabName" class="text-white">Sauce</strong></span>
-        <span class="text-slate-600">|</span>
-        <span class="text-orange-400"><i class="fa-solid fa-network-wired mr-1"></i><span id="topLabIp">10.10.10.11</span></span>
-        <span class="text-slate-600">|</span>
-        <span class="text-amber-400"><i class="fa-solid fa-stopwatch mr-1"></i><span id="topLabTimer">01:30:00</span></span>
+      <!-- Active Lab Status Pill -->
+      <div id="topActiveLabBar" class="hidden md:flex items-center gap-3 px-3.5 py-1.5 bg-[#16161d] border border-red-500/35 rounded-xl text-xs font-mono">
+        <span class="w-2 h-2 rounded-full bg-red-500 pulse-dot"></span>
+        <span class="text-zinc-400">LAB: <strong id="topLabName" class="text-white">Target</strong></span>
+        <span class="text-zinc-600">|</span>
+        <span class="text-amber-400"><i class="fa-solid fa-network-wired mr-1"></i><span id="topLabIp">10.10.10.11</span></span>
+        <span class="text-zinc-600">|</span>
+        <span class="text-emerald-400"><i class="fa-solid fa-stopwatch mr-1"></i><span id="topLabTimer">01:30:00</span></span>
         <button onclick="terminateCurrentLab()" class="text-red-400 hover:text-red-300 text-xs px-2 py-0.5 bg-red-500/10 hover:bg-red-500/20 rounded border border-red-500/30">
           <i class="fa-solid fa-power-off"></i>
         </button>
       </div>
 
-      <!-- Right Actions: VPN Status + Profile Avatar -->
-      <div class="flex items-center space-x-3">
-        <!-- VPN Pill -->
-        <div id="vpnStatusPill" onclick="navigateTo('vpn')" class="cursor-pointer hidden sm:flex items-center space-x-2 px-3 py-1.5 rounded-full bg-[#121927] border border-[#222d42] hover:border-orange-500/50 transition">
-          <span id="vpnStatusDot" class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>
-          <span id="vpnStatusText" class="text-xs font-mono text-slate-300">VPN: Offline</span>
+      <!-- Right Command Actions -->
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <button onclick="navigateTo('challenges')" class="hidden xl:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-red-500 hover:bg-red-600 text-white font-mono text-xs font-semibold transition">
+          <i class="fa-solid fa-flag"></i>
+          <span>G51 CTFs</span>
+        </button>
+
+        <button onclick="toggleTerminalDrawer()" class="px-3 py-1.5 rounded-xl bg-[#16161d] border border-[#252530] hover:border-red-500/50 text-zinc-200 hover:text-white font-mono text-xs transition flex items-center gap-1.5" title="Web Terminal">
+          <i class="fa-solid fa-terminal text-red-400"></i>
+          <span class="hidden sm:inline">Terminal</span>
+        </button>
+
+        <button onclick="openCertificateModal()" class="px-3 py-1.5 rounded-xl bg-[#16161d] border border-[#252530] hover:border-amber-500/50 text-zinc-200 hover:text-white font-mono text-xs transition flex items-center gap-1.5" title="Sertifikat">
+          <i class="fa-solid fa-award text-amber-400"></i>
+          <span class="hidden sm:inline">Sertifikat</span>
+        </button>
+
+        <div id="vpnStatusPill" onclick="navigateTo('vpn')" class="cursor-pointer hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#16161d] border border-[#252530] hover:border-zinc-500 transition">
+          <span id="vpnStatusDot" class="w-2 h-2 rounded-full bg-zinc-500"></span>
+          <span id="vpnStatusText" class="text-xs font-mono text-zinc-300">VPN: Offline</span>
         </div>
 
-        <!-- User Profile Pill -->
-        <div id="userHeaderSection" class="flex items-center space-x-3">
-          <!-- Rendered by auth.js -->
-        </div>
+        <div id="userHeaderSection" class="flex items-center gap-2"></div>
       </div>
     </header>
 
-    <!-- WRAPPER: SIDEBAR + MAIN -->
+    <!-- TELEMETRY TICKER -->
+    <div class="bg-[#0d0d11] border-b border-[#252530] px-4 py-1.5 overflow-hidden flex items-center">
+      <div class="text-[10px] font-mono uppercase text-red-400 font-bold mr-3 shrink-0 flex items-center gap-1.5">
+        <span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse"></span> TELEMETRY:
+      </div>
+      <div id="liveAttackTicker" class="w-full text-xs text-zinc-400 font-mono"></div>
+    </div>
+
+    <!-- WORKSPACE BODY -->
     <div class="flex-1 flex overflow-hidden">
-      
-      <!-- LEFT SIDEBAR -->
-      <aside id="appSidebar" class="w-64 bg-[#0a0e17] border-r border-[#222d42] flex flex-col justify-between transition-all duration-300 z-30 shrink-0 hidden lg:flex">
+
+      <!-- LEFT TACTICAL SIDEBAR -->
+      <aside id="appSidebar" class="w-64 bg-[#0d0d11] border-r border-[#252530] flex flex-col justify-between transition-all duration-300 z-30 shrink-0 hidden lg:flex">
         <div class="p-4 space-y-6 overflow-y-auto">
 
-          <!-- User Quick Card (clickable for Avatar change) -->
-          <div onclick="openAvatarModal()" class="p-3 bg-[#111723] hover:bg-[#172030] cursor-pointer rounded-2xl border border-[#222d42] flex items-center space-x-3 transition group" title="Profil va avatarni o‘zgartirish">
-            <div class="relative">
-              <img id="sidebarAvatar" src="https://api.dicebear.com/7.x/bottts/svg?seed=guest" class="w-10 h-10 rounded-xl bg-[#192336] border border-orange-500/30 p-0.5">
-              <span class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-orange-500 text-black flex items-center justify-center text-[9px]">
+          <!-- Operator Card -->
+          <div onclick="openAvatarModal()" class="p-3 bg-[#14141b] hover:bg-[#1a1a24] cursor-pointer rounded-2xl border border-[#252530] flex items-center gap-3 transition">
+            <div class="relative shrink-0">
+              <img id="sidebarAvatar" src="https://api.dicebear.com/7.x/bottts/svg?seed=guest" class="w-10 h-10 rounded-xl bg-[#09090b] border border-red-500/35 p-0.5">
+              <span class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-red-500 text-white flex items-center justify-center text-[8px]">
                 <i class="fa-solid fa-pen"></i>
               </span>
             </div>
             <div class="overflow-hidden">
-              <div id="sidebarUsername" class="text-sm font-bold text-white truncate">Hacker</div>
+              <div id="sidebarUsername" class="text-sm font-bold text-white truncate">Operator</div>
               <div class="flex items-center gap-1.5 mt-0.5">
-                <span id="sidebarRankBadge" class="text-[10px] font-mono px-1.5 py-0.2 rounded bg-slate-800 text-slate-300">Script Kiddie</span>
-                <span id="sidebarPointsBadge" class="text-[11px] font-mono font-bold text-orange-400">0 pts</span>
+                <span id="sidebarRankBadge" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300">Script Kiddie</span>
+                <span id="sidebarPointsBadge" class="text-[11px] font-mono font-bold text-amber-400">0 pts</span>
               </div>
             </div>
           </div>
 
-          <!-- CTF ARENA -->
+          <!-- PRIMARY OPERATIONS -->
           <div>
-            <div class="text-[11px] font-mono uppercase tracking-wider text-slate-500 px-3 mb-2 flex items-center justify-between">
-              <span>CTF ARENA</span>
-              <i class="fa-solid fa-crosshairs text-orange-500/60"></i>
-            </div>
+            <div class="text-[10px] font-mono uppercase tracking-widest text-zinc-500 px-3 mb-2">OPERATIONS</div>
             <nav class="space-y-1">
-              <button onclick="navigateTo('dashboard')" data-nav="dashboard" class="nav-item w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-sm text-slate-300 hover:text-white hover:bg-[#141c2b] transition font-medium">
-                <i class="fa-solid fa-gauge-high w-5 text-orange-400"></i>
-                <span>Dashboard</span>
+              <button onclick="navigateTo('dashboard')" data-nav="dashboard" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm text-zinc-300 hover:text-white hover:bg-[#16161d] transition font-medium">
+                <i class="fa-solid fa-chart-pie w-5 text-red-400"></i>
+                <span>Command Center</span>
               </button>
-              <button onclick="navigateTo('machines')" data-nav="machines" class="nav-item w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm text-slate-300 hover:text-white hover:bg-[#141c2b] transition font-medium">
-                <div class="flex items-center space-x-3">
+              <button onclick="navigateTo('challenges')" data-nav="challenges" class="nav-item w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm text-zinc-300 hover:text-white hover:bg-[#16161d] transition font-medium">
+                <div class="flex items-center gap-3">
+                  <i class="fa-solid fa-flag w-5 text-red-500"></i>
+                  <span>G51 Red 0 CTFs</span>
+                </div>
+                <span id="badgeChallengeCount" class="text-[11px] font-mono px-2 py-0.5 rounded-md bg-red-500/15 text-red-400 border border-red-500/30">220</span>
+              </button>
+              <button onclick="navigateTo('machines')" data-nav="machines" class="nav-item w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm text-zinc-300 hover:text-white hover:bg-[#16161d] transition font-medium">
+                <div class="flex items-center gap-3">
                   <i class="fa-solid fa-server w-5 text-amber-400"></i>
-                  <span>Mashinalar (Labs)</span>
+                  <span>Lab Mashinalar</span>
                 </div>
-                <span id="badgeMachineCount" class="text-[11px] font-mono px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">5</span>
+                <span id="badgeMachineCount" class="text-[11px] font-mono px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-400">5</span>
               </button>
-              <button onclick="navigateTo('challenges')" data-nav="challenges" class="nav-item w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm text-slate-300 hover:text-white hover:bg-[#141c2b] transition font-medium">
-                <div class="flex items-center space-x-3">
-                  <i class="fa-solid fa-puzzle-piece w-5 text-orange-400"></i>
-                  <span>Topshiriqlar</span>
+              <button onclick="navigateTo('academy')" data-nav="academy" class="nav-item w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm text-zinc-300 hover:text-white hover:bg-[#16161d] transition font-medium">
+                <div class="flex items-center gap-3">
+                  <i class="fa-solid fa-book-open w-5 text-emerald-400"></i>
+                  <span>O‘quv Modullar</span>
                 </div>
-                <span id="badgeChallengeCount" class="text-[11px] font-mono px-1.5 py-0.5 rounded bg-orange-500/20 text-orange-300">6</span>
+                <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400">11</span>
               </button>
-              <button onclick="navigateTo('teams')" data-nav="teams" class="nav-item w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm text-slate-300 hover:text-white hover:bg-[#141c2b] transition font-medium">
-                <div class="flex items-center space-x-3">
-                  <i class="fa-solid fa-users-viewfinder w-5 text-amber-400"></i>
-                  <span>Jamoalar (Teams)</span>
+              <button onclick="navigateTo('koth')" data-nav="koth" class="nav-item w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm text-zinc-300 hover:text-white hover:bg-[#16161d] transition font-medium">
+                <div class="flex items-center gap-3">
+                  <i class="fa-solid fa-crown w-5 text-rose-400"></i>
+                  <span>King of the Hill</span>
                 </div>
-                <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-orange-500/20 text-orange-300">NEW</span>
+                <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-400">PVP</span>
               </button>
-              <button onclick="navigateTo('leaderboard')" data-nav="leaderboard" class="nav-item w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-sm text-slate-300 hover:text-white hover:bg-[#141c2b] transition font-medium">
+              <button onclick="navigateTo('achievements')" data-nav="achievements" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm text-zinc-300 hover:text-white hover:bg-[#16161d] transition font-medium">
+                <i class="fa-solid fa-medal w-5 text-amber-400"></i>
+                <span>Yutuqlar &amp; Badjlar</span>
+              </button>
+              <button onclick="navigateTo('teams')" data-nav="teams" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm text-zinc-300 hover:text-white hover:bg-[#16161d] transition font-medium">
+                <i class="fa-solid fa-users w-5 text-zinc-400"></i>
+                <span>Jamoalar</span>
+              </button>
+              <button onclick="navigateTo('leaderboard')" data-nav="leaderboard" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm text-zinc-300 hover:text-white hover:bg-[#16161d] transition font-medium">
                 <i class="fa-solid fa-trophy w-5 text-amber-400"></i>
-                <span>Liderlar Jadvali</span>
+                <span>Reyting Jadvali</span>
               </button>
-              <button onclick="navigateTo('vpn')" data-nav="vpn" class="nav-item w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-sm text-slate-300 hover:text-white hover:bg-[#141c2b] transition font-medium">
-                <i class="fa-solid fa-shield-halved w-5 text-orange-400"></i>
-                <span>VPN Lab Kirish</span>
+              <button onclick="navigateTo('vpn')" data-nav="vpn" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm text-zinc-300 hover:text-white hover:bg-[#16161d] transition font-medium">
+                <i class="fa-solid fa-shield-halved w-5 text-red-400"></i>
+                <span>VPN Ulash</span>
               </button>
             </nav>
           </div>
 
-          <!-- CRM & ADMIN MANAGEMENT -->
+          <!-- ADMIN & CRM -->
           <div>
-            <div class="text-[11px] font-mono uppercase tracking-wider text-slate-500 px-3 mb-2 flex items-center justify-between">
-              <span>CRM & BOSHQARUV</span>
-              <i class="fa-solid fa-sliders text-amber-500/60"></i>
-            </div>
+            <div class="text-[10px] font-mono uppercase tracking-widest text-zinc-500 px-3 mb-2">ADMIN &amp; CRM</div>
             <nav class="space-y-1">
-              <button onclick="navigateTo('crm-overview')" data-nav="crm-overview" class="nav-item w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-sm text-slate-300 hover:text-white hover:bg-[#141c2b] transition font-medium">
-                <i class="fa-solid fa-chart-line w-5 text-orange-400"></i>
+              <button onclick="navigateTo('crm-overview')" data-nav="crm-overview" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm text-zinc-400 hover:text-white hover:bg-[#16161d] transition font-medium">
+                <i class="fa-solid fa-chart-line w-5 text-zinc-400"></i>
                 <span>CRM Statistika</span>
               </button>
-              <button onclick="navigateTo('crm-users')" data-nav="crm-users" class="nav-item w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-sm text-slate-300 hover:text-white hover:bg-[#141c2b] transition font-medium">
-                <i class="fa-solid fa-users-gear w-5 text-amber-400"></i>
-                <span>Foydalanuvchilar (CRM)</span>
+              <button onclick="navigateTo('crm-users')" data-nav="crm-users" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm text-zinc-400 hover:text-white hover:bg-[#16161d] transition font-medium">
+                <i class="fa-solid fa-users-gear w-5 text-zinc-400"></i>
+                <span>Foydalanuvchilar</span>
               </button>
-              <button onclick="navigateTo('crm-visits')" data-nav="crm-visits" class="nav-item w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-sm text-slate-300 hover:text-white hover:bg-[#141c2b] transition font-medium">
-                <i class="fa-solid fa-location-dot w-5 text-red-400"></i>
-                <span>Tashriflar & IP Jurnali</span>
+              <button onclick="navigateTo('crm-visits')" data-nav="crm-visits" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm text-zinc-400 hover:text-white hover:bg-[#16161d] transition font-medium">
+                <i class="fa-solid fa-location-dot w-5 text-zinc-400"></i>
+                <span>Tashriflar Jurnali</span>
               </button>
-              <button onclick="navigateTo('crm-machines')" data-nav="crm-machines" class="nav-item w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-sm text-slate-300 hover:text-white hover:bg-[#141c2b] transition font-medium">
-                <i class="fa-solid fa-hard-drive w-5 text-orange-400"></i>
+              <button onclick="navigateTo('crm-machines')" data-nav="crm-machines" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm text-zinc-400 hover:text-white hover:bg-[#16161d] transition font-medium">
+                <i class="fa-solid fa-hard-drive w-5 text-zinc-400"></i>
                 <span>Target Mashinalar</span>
               </button>
-              <button onclick="navigateTo('crm-challenges')" data-nav="crm-challenges" class="nav-item w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-sm text-slate-300 hover:text-white hover:bg-[#141c2b] transition font-medium">
-                <i class="fa-solid fa-bullseye w-5 text-amber-400"></i>
+              <button onclick="navigateTo('crm-challenges')" data-nav="crm-challenges" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm text-zinc-400 hover:text-white hover:bg-[#16161d] transition font-medium">
+                <i class="fa-solid fa-bullseye w-5 text-red-400"></i>
                 <span>Challenge Manager</span>
               </button>
-              <button onclick="navigateTo('crm-logs')" data-nav="crm-logs" class="nav-item w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-sm text-slate-300 hover:text-white hover:bg-[#141c2b] transition font-medium">
-                <i class="fa-solid fa-terminal w-5 text-orange-400"></i>
-                <span>Audit & Flag Logs</span>
+              <button onclick="navigateTo('crm-logs')" data-nav="crm-logs" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm text-zinc-400 hover:text-white hover:bg-[#16161d] transition font-medium">
+                <i class="fa-solid fa-clipboard-list w-5 text-zinc-400"></i>
+                <span>Audit &amp; Flag Logs</span>
               </button>
             </nav>
           </div>
 
         </div>
 
-        <!-- Sidebar Footer -->
-        <div class="p-4 border-t border-[#222d42] bg-[#07090e]/80">
-          <div class="flex items-center justify-between text-xs text-slate-400">
-            <span class="flex items-center gap-1.5">
-              <span class="w-2 h-2 rounded-full bg-orange-500"></span>
-              Server: Online
+        <div class="p-4 border-t border-[#252530] bg-[#09090b]">
+          <div class="flex items-center justify-between text-xs text-zinc-500 font-mono">
+            <span class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              Range: Online
             </span>
-            <span class="font-mono text-orange-400">3000/TCP</span>
+            <span class="text-red-400">G51-R0</span>
           </div>
         </div>
       </aside>
 
-      <!-- MAIN DYNAMIC CONTENT -->
+      <!-- MAIN WORKSPACE -->
       <main id="mainContent" class="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8 space-y-6">
-        <!-- Rendered by app.js -->
+        <!-- Rendered dynamically -->
       </main>
-
     </div>
   </div>
 
-  <!-- TOASTS CONTAINER -->
+  <!-- TOASTS -->
   <div id="toastContainer" class="fixed bottom-6 right-6 z-50 flex flex-col space-y-2 pointer-events-none"></div>
+
+  <!-- ========================================================= -->
+  <!-- 3. INTERACTIVE WEB TERMINAL DRAWER                        -->
+  <!-- ========================================================= -->
+  <div id="webTerminalDrawer" class="fixed bottom-0 left-0 right-0 z-50 bg-[#09090b]/95 backdrop-blur-xl border-t-2 border-red-500 shadow-2xl transition-transform duration-300 transform translate-y-full max-h-[460px] h-[400px] flex flex-col font-mono">
+    <div class="px-4 py-2 bg-[#14141b] border-b border-[#252530] flex items-center justify-between select-none">
+      <div class="flex items-center gap-2">
+        <span class="w-3 h-3 rounded-full bg-red-500/80 inline-block cursor-pointer" onclick="toggleTerminalDrawer()"></span>
+        <span class="w-3 h-3 rounded-full bg-amber-500/80 inline-block"></span>
+        <span class="w-3 h-3 rounded-full bg-emerald-500/80 inline-block"></span>
+        <span class="ml-2 text-xs font-bold text-zinc-200 flex items-center gap-1.5">
+          <i class="fa-solid fa-terminal text-red-400"></i> G51 Red 0 Web Terminal
+        </span>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <span class="text-[11px] text-zinc-500 hidden sm:inline">Yordam: <code class="text-red-400">help</code></span>
+        <button onclick="toggleTerminalDrawer()" class="text-zinc-400 hover:text-white text-sm">
+          <i class="fa-solid fa-chevron-down"></i>
+        </button>
+      </div>
+    </div>
+
+    <div id="terminalBody" class="flex-1 p-4 overflow-y-auto space-y-1.5 text-xs">
+      <div class="text-zinc-400">
+        G51 Red 0 Interactive Shell v3.0 (x86_64-linux-gnu)<br>
+        Mavjud buyruqlar: <span class="text-red-400 font-bold">nmap, ping, whoami, id, uname, cat, curl, help, clear</span>.
+      </div>
+    </div>
+
+    <div class="p-3 bg-[#101014] border-t border-[#252530] flex items-center gap-2">
+      <span class="text-red-400 text-xs shrink-0 font-bold">operator@g51-red0:~$</span>
+      <input type="text" id="terminalInput" placeholder="help" autocomplete="off" class="flex-1 bg-transparent text-zinc-100 text-xs focus:outline-none font-mono">
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 4. CHALLENGE BRIEFING MODAL                               -->
+  <!-- ========================================================= -->
+  <div id="challengeDetailModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+    <div class="bg-[#121218] border border-[#252530] rounded-3xl w-full max-w-2xl overflow-hidden shadow-2xl">
+      <div class="p-5 border-b border-[#252530] bg-[#16161d] flex items-start justify-between gap-4">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="detailTopicBadge" class="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-red-500/15 text-red-400 border border-red-500/30 font-semibold">Module</span>
+            <span id="detailDiffBadge" class="text-[10px] font-mono px-2 py-0.5 rounded-full diff-easy font-semibold">Easy</span>
+            <span id="detailPointsBadge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30 font-semibold">30 pts</span>
+          </div>
+          <h3 id="detailTitle" class="font-display font-bold text-lg text-white">Challenge Title</h3>
+        </div>
+        <button onclick="closeChallengeDetailModal()" class="text-zinc-400 hover:text-white p-1">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-5 max-h-[70vh] overflow-y-auto">
+        <div>
+          <div class="text-[11px] font-mono uppercase text-zinc-500 mb-1.5">Konseptual tahlil va topshiriq sharti</div>
+          <p id="detailDescription" class="text-sm text-zinc-300 leading-relaxed"></p>
+        </div>
+
+        <div id="detailArtifactWrap" class="hidden">
+          <div class="text-[11px] font-mono uppercase text-zinc-500 mb-1.5">Tahlil uchun namuna / konfiguratsiya</div>
+          <pre id="detailArtifact" class="artifact-code p-4 whitespace-pre-wrap"></pre>
+        </div>
+
+        <div id="detailHintBox" class="p-3.5 rounded-2xl bg-[#09090b] border border-[#252530] text-xs font-mono"></div>
+      </div>
+
+      <div class="p-4 border-t border-[#252530] bg-[#101014] flex items-center justify-between gap-3">
+        <span id="detailMeta" class="text-xs font-mono text-zinc-500"></span>
+        <div class="flex items-center gap-2">
+          <button onclick="closeChallengeDetailModal()" class="px-4 py-2 rounded-xl bg-[#1c1c24] hover:bg-[#252530] text-zinc-300 font-mono text-xs transition">Yopish</button>
+          <button id="detailSubmitFlagBtn" class="px-5 py-2 rounded-xl bg-red-500 hover:bg-red-600 text-white font-mono font-bold text-xs transition flex items-center gap-1.5">
+            <i class="fa-solid fa-flag"></i> Flag Topshirish
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 5. CERTIFICATE MODAL                                      -->
+  <!-- ========================================================= -->
+  <div id="certificateModal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-50 flex items-center justify-center hidden p-4">
+    <div class="bg-[#121218] border border-[#252530] rounded-3xl w-full max-w-4xl overflow-hidden shadow-2xl p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-[#252530] pb-3">
+        <h3 class="font-display font-bold text-base text-white flex items-center gap-2">
+          <i class="fa-solid fa-award text-amber-400"></i> Rasmiy Kiberxavfsizlik Sertifikati
+        </h3>
+        <button onclick="closeCertificateModal()" class="text-zinc-400 hover:text-white text-lg">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="flex items-center justify-center p-2 bg-[#09090b] rounded-2xl border border-[#252530]">
+        <canvas id="certCanvas" width="900" height="600" class="w-full h-auto rounded-xl shadow-2xl"></canvas>
+      </div>
+
+      <div class="flex items-center justify-between pt-2">
+        <span class="text-xs font-mono text-zinc-400">
+          <i class="fa-solid fa-shield-halved text-red-400 mr-1"></i> QR kod va Verify ID orqali haqiqiyligi tekshiriladi.
+        </span>
+        <div class="flex gap-2">
+          <button onclick="closeCertificateModal()" class="px-4 py-2 rounded-xl bg-[#1c1c24] hover:bg-[#252530] text-zinc-300 font-mono text-xs transition">Yopish</button>
+          <button onclick="downloadCertificate()" class="px-5 py-2 rounded-xl bg-red-500 hover:bg-red-600 text-white font-bold font-mono text-xs transition flex items-center gap-1.5">
+            <i class="fa-solid fa-download"></i> Yuklab Olish (PNG)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- AVATAR PICKER MODAL -->
   <div id="avatarModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
-    <div class="bg-[#0d121d] border border-orange-500/40 rounded-3xl w-full max-w-lg overflow-hidden shadow-2xl relative p-6 space-y-5">
-      <div class="flex items-center justify-between border-b border-[#222d42] pb-3">
-        <h3 class="font-orbitron font-bold text-base text-white flex items-center gap-2">
-          <i class="fa-solid fa-user-astronaut text-orange-500"></i> Avatar Tanlash
+    <div class="bg-[#121218] border border-[#252530] rounded-3xl w-full max-w-lg overflow-hidden shadow-2xl p-6 space-y-5">
+      <div class="flex items-center justify-between border-b border-[#252530] pb-3">
+        <h3 class="font-display font-bold text-base text-white flex items-center gap-2">
+          <i class="fa-solid fa-user-astronaut text-red-400"></i> Avatar Tanlash
         </h3>
-        <button onclick="closeAvatarModal()" class="text-slate-400 hover:text-white text-lg">
+        <button onclick="closeAvatarModal()" class="text-zinc-400 hover:text-white text-lg">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
 
       <div class="space-y-3">
-        <div class="text-xs font-mono text-slate-400">Tayyor kiber-avatarlardan birini tanlang:</div>
-        <div id="avatarGrid" class="grid grid-cols-4 gap-3">
-          <!-- Dynamically populated -->
-        </div>
-
+        <div class="text-xs font-mono text-zinc-400">Tayyor operator avataridan birini tanlang:</div>
+        <div id="avatarGrid" class="grid grid-cols-4 gap-3"></div>
         <div class="pt-2">
-          <label class="block text-xs font-mono text-slate-400 uppercase mb-1">Yoki shaxsiy rasm URL havolasi</label>
-          <input type="text" id="customAvatarInput" placeholder="https://example.com/photo.png" class="w-full px-3 py-2 bg-[#090d14] border border-[#222d42] rounded-xl text-white font-mono text-xs focus:outline-none focus:border-orange-500">
+          <label class="block text-xs font-mono text-zinc-400 uppercase mb-1">Yoki shaxsiy rasm URL havolasi</label>
+          <input type="text" id="customAvatarInput" placeholder="https://example.com/photo.png" class="w-full px-3 py-2 bg-[#09090b] border border-[#252530] rounded-xl text-white font-mono text-xs focus:outline-none focus:border-red-500">
         </div>
-
-        <button onclick="saveUserAvatar()" class="w-full py-2.5 bg-orange-500 hover:bg-orange-400 text-black font-bold font-mono text-xs rounded-xl transition shadow-lg shadow-orange-500/20">
+        <button onclick="saveUserAvatar()" class="w-full py-2.5 bg-red-500 hover:bg-red-600 text-white font-bold font-mono text-xs rounded-xl transition">
           Avatarni Saqlash
         </button>
       </div>
@@ -359,34 +527,32 @@
 
   <!-- FLAG MODAL -->
   <div id="flagModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
-    <div class="bg-[#0d121d] border border-orange-500/40 rounded-3xl w-full max-w-lg overflow-hidden shadow-2xl relative">
-      <div class="p-5 border-b border-[#222d42] flex items-center justify-between bg-[#090d14]">
-        <div class="flex items-center space-x-2.5">
-          <div class="w-8 h-8 rounded-lg bg-orange-500/10 border border-orange-500/30 flex items-center justify-center">
-            <i class="fa-solid fa-flag text-orange-500"></i>
+    <div class="bg-[#121218] border border-[#252530] rounded-3xl w-full max-w-lg overflow-hidden shadow-2xl">
+      <div class="p-5 border-b border-[#252530] flex items-center justify-between bg-[#16161d]">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-red-500/15 border border-red-500/35 flex items-center justify-center">
+            <i class="fa-solid fa-flag text-red-400"></i>
           </div>
           <div>
-            <div id="flagModalTitle" class="text-base font-bold text-white font-orbitron">Submit Flag</div>
-            <div id="flagModalSubtitle" class="text-xs font-mono text-slate-400">Flag Verification Engine</div>
+            <div id="flagModalTitle" class="text-base font-bold text-white font-display">Flag Topshirish</div>
+            <div id="flagModalSubtitle" class="text-xs font-mono text-zinc-400">Server-Side Flag Verification</div>
           </div>
         </div>
-        <button onclick="closeFlagModal()" class="text-slate-400 hover:text-white text-lg">
+        <button onclick="closeFlagModal()" class="text-zinc-400 hover:text-white text-lg">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
 
       <div class="p-6 space-y-4">
-        <div id="flagModalInfoBox" class="p-3 bg-[#07090e] border border-[#222d42] rounded-xl text-xs font-mono space-y-1"></div>
-
+        <div id="flagModalInfoBox" class="p-3 bg-[#09090b] border border-[#252530] rounded-xl text-xs font-mono space-y-1"></div>
         <div>
-          <label class="block text-xs font-mono text-orange-400 uppercase mb-1.5">
-            <i class="fa-solid fa-terminal mr-1"></i> Flag Formati: HTW{...}
+          <label class="block text-xs font-mono text-red-400 uppercase mb-1.5">
+            <i class="fa-solid fa-terminal mr-1"></i> Flag Qiymati
           </label>
-          <input type="text" id="flagInput" placeholder="HTW{example_flag_here}" class="w-full px-4 py-2.5 bg-[#07090e] border border-orange-500/40 rounded-xl text-orange-400 font-mono text-sm focus:outline-none focus:border-orange-500">
+          <input type="text" id="flagInput" placeholder="G51{...}" class="w-full px-4 py-2.5 bg-[#09090b] border border-[#353545] rounded-xl text-white font-mono text-sm focus:outline-none focus:border-red-500">
         </div>
-
-        <button id="flagSubmitBtn" onclick="submitFlagAction()" class="w-full py-3 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-black font-extrabold rounded-xl text-xs transition font-mono shadow-lg shadow-orange-500/20 flex items-center justify-center gap-2">
-          <i class="fa-solid fa-circle-check"></i> FLAGNI TOPSHIRISH
+        <button id="flagSubmitBtn" onclick="submitFlagAction()" class="w-full py-3 bg-red-500 hover:bg-red-600 text-white font-bold rounded-xl text-xs transition font-mono flex items-center justify-center gap-2">
+          <i class="fa-solid fa-circle-check"></i> FLAGNI TEKSHIRISH
         </button>
       </div>
     </div>
@@ -398,6 +564,11 @@
   <script src="/js/dashboard.js"></script>
   <script src="/js/machines.js"></script>
   <script src="/js/challenges.js"></script>
+  <script src="/js/academy.js"></script>
+  <script src="/js/koth.js"></script>
+  <script src="/js/achievements.js"></script>
+  <script src="/js/terminal.js"></script>
+  <script src="/js/certificate.js"></script>
   <script src="/js/teams.js"></script>
   <script src="/js/leaderboard.js"></script>
   <script src="/js/crm.js"></script>

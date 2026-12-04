@@ -1,5 +1,38 @@
 [
   {
+    "id": "sub-1792408337562",
+    "userId": "usr-1",
+    "username": "root_admin",
+    "target": "CyberNexus (ROOT Flag)",
+    "type": "machine",
+    "flag": "ROOT***ion",
+    "status": "INVALID",
+    "pointsAwarded": 0,
+    "timestamp": "2026-10-19T11:12:17.562Z"
+  },
+  {
+    "id": "sub-1792408328405",
+    "userId": "usr-1",
+    "username": "root_admin",
+    "target": "CyberNexus (USER Flag)",
+    "type": "machine",
+    "flag": "USER***ion",
+    "status": "INVALID",
+    "pointsAwarded": 0,
+    "timestamp": "2026-10-19T11:12:08.405Z"
+  },
+  {
+    "id": "sub-1792408327784",
+    "userId": "usr-1",
+    "username": "root_admin",
+    "target": "CyberNexus (USER Flag)",
+    "type": "machine",
+    "flag": "USER***ion",
+    "status": "INVALID",
+    "pointsAwarded": 0,
+    "timestamp": "2026-10-19T11:12:07.784Z"
+  },
+  {
     "id": "sub-1792149185399",
     "userId": "usr-5",
     "username": "zeroday_hunter",

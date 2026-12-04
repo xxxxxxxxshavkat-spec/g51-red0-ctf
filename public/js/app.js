@@ -23,6 +23,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initAuth();
   initLabTimer();
   loadInitialData();
+  initLiveSolveTicker();
 
   // Mobile sidebar toggle
   const sidebarBtn = document.getElementById('sidebarToggleBtn');
@@ -34,7 +35,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 });
 
-// Toast notification system (Cyber Orange)
+// Toast notification system (Electric Cyan & Emerald)
 function showToast(title, message, type = 'success') {
   const container = document.getElementById('toastContainer');
   if (!container) return;
@@ -42,18 +43,18 @@ function showToast(title, message, type = 'success') {
   const toast = document.createElement('div');
   toast.className = `p-4 rounded-2xl border pointer-events-auto transform transition-all duration-300 translate-y-2 opacity-0 shadow-2xl flex items-start space-x-3 min-w-[320px] max-w-md ${
     type === 'success'
-      ? 'bg-[#1b140c] border-orange-500/60 text-orange-200'
+      ? 'bg-[#0a1829] border-cyan-500/60 text-cyan-200'
       : type === 'error'
-      ? 'bg-[#291016] border-red-500/60 text-red-200'
-      : 'bg-[#121c2d] border-amber-500/60 text-amber-200'
+      ? 'bg-[#290a12] border-red-500/60 text-red-200'
+      : 'bg-[#0d1c24] border-emerald-500/60 text-emerald-200'
   }`;
 
   const icon =
     type === 'success'
-      ? 'fa-circle-check text-orange-400'
+      ? 'fa-circle-check text-cyan-400'
       : type === 'error'
       ? 'fa-triangle-exclamation text-red-400'
-      : 'fa-circle-info text-amber-400';
+      : 'fa-circle-info text-emerald-400';
 
   toast.innerHTML = `
     <i class="fa-solid ${icon} text-lg mt-0.5 shrink-0"></i>
@@ -78,14 +79,14 @@ function showToast(title, message, type = 'success') {
   }, 4500);
 }
 
-// Sound celebration & confetti
+// Sound celebration & confetti (Cyan, Emerald, Purple)
 function triggerVictoryCelebration() {
   if (window.confetti) {
     confetti({
       particleCount: 130,
       spread: 75,
       origin: { y: 0.6 },
-      colors: ['#ff6a00', '#ffb700', '#ff2255', '#ffffff']
+      colors: ['#00f0ff', '#00ff88', '#8b5cf6', '#ffffff']
     });
   }
 }
@@ -110,10 +111,10 @@ function navigateTo(tabName) {
   // Update navigation highlighting
   document.querySelectorAll('.nav-item').forEach(el => {
     if (el.getAttribute('data-nav') === tabName) {
-      el.classList.add('bg-[#192336]', 'text-orange-400', 'border-l-2', 'border-orange-500');
+      el.classList.add('bg-[#0e1828]', 'text-cyan-400', 'border-l-2', 'border-cyan-500');
       el.classList.remove('text-slate-300');
     } else {
-      el.classList.remove('bg-[#192336]', 'text-orange-400', 'border-l-2', 'border-orange-500');
+      el.classList.remove('bg-[#0e1828]', 'text-cyan-400', 'border-l-2', 'border-cyan-500');
       el.classList.add('text-slate-300');
     }
   });
@@ -130,6 +131,15 @@ function navigateTo(tabName) {
       break;
     case 'challenges':
       renderChallenges(main);
+      break;
+    case 'academy':
+      renderAcademy(main);
+      break;
+    case 'koth':
+      renderKotH(main);
+      break;
+    case 'achievements':
+      renderAchievements(main);
       break;
     case 'teams':
       renderTeams(main);
@@ -345,4 +355,34 @@ async function saveUserAvatar() {
   } catch (err) {
     showToast('Xatolik', 'Avatarni saqlashda xato yuz berdi.', 'error');
   }
+}
+
+// Live Attack & Solve Ticker
+function initLiveSolveTicker() {
+  const ticker = document.getElementById('liveAttackTicker');
+  if (!ticker) return;
+
+  const mockEvents = [
+    { text: '🩸 <strong class="text-white">tashkent_h4cker</strong> FIRST BLOOD oldi: <span class="text-cyan-400">Sauce (User)</span> [+50 pts]', time: 'hozirgina' },
+    { text: '👑 <strong class="text-white">root_admin</strong> egalladi: <span class="text-emerald-400">The Citadel (KotH)</span> [+50 pts]', time: '2 daqiqa oldin' },
+    { text: '⚡ <strong class="text-white">neo_matrix</strong> yakunladi: <span class="text-purple-400">SQL Injection Academy Path</span> [+15 pts]', time: '5 daqiqa oldin' },
+    { text: '💀 <strong class="text-white">CyberNinja</strong> egalladi: <span class="text-red-400">Sentinel (Root)</span> [+40 pts]', time: '8 daqiqa oldin' },
+    { text: '🛡️ <strong class="text-white">ZeroDay Army</strong> jamoaviy reytingda 1-o‘ringa chiqdi!', time: '12 daqiqa oldin' }
+  ];
+
+  let currentIdx = 0;
+  function updateTicker() {
+    const item = mockEvents[currentIdx % mockEvents.length];
+    ticker.innerHTML = `
+      <div class="flex items-center gap-2 text-xs font-mono animate-fade-in truncate">
+        <span class="w-2 h-2 rounded-full bg-cyan-400 radar-dot-cyan shrink-0"></span>
+        <span class="text-slate-300 truncate">${item.text}</span>
+        <span class="text-slate-500 text-[10px] ml-auto shrink-0 hidden sm:inline">(${item.time})</span>
+      </div>
+    `;
+    currentIdx++;
+  }
+
+  updateTicker();
+  setInterval(updateTicker, 6000);
 }

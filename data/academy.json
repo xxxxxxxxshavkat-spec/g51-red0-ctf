@@ -1,0 +1,104 @@
+[
+  {
+    "id": "path-1",
+    "title": "Web Penetration Testing Path",
+    "icon": "fa-globe",
+    "level": "Boshlang‘ich / O‘rta",
+    "duration": "14 soat",
+    "modulesCount": 4,
+    "description": "Zamonaviy veb-ilovalardagi eng xavfli zaifliklar (OWASP Top 10): SQL Injection, XSS, SSRF va JWT token bypass usullari.",
+    "color": "cyan",
+    "modules": [
+      {
+        "id": "mod-101",
+        "title": "SQL Injection & Authentication Bypass",
+        "duration": "45 daqiqa",
+        "theory": "SQL Injection ma’lumotlar bazasiga kiritiladigan so‘rovlarni manipulyatsiya qilish orqali yuzaga keladi. Masalan, admin loginini aylanib o‘tish uchun `' OR '1'='1` konstruksiyasi ishlatiladi.",
+        "quiz": {
+          "question": "Qaysi belgi SQL so‘rovlarida qolgan matnni kommentariyaga olish uchun ko‘p ishlatiladi?",
+          "options": ["--", "/*", "&&", ";;"],
+          "answer": "--"
+        }
+      },
+      {
+        "id": "mod-102",
+        "title": "JWT Token Exploitation (Algorithm None Attack)",
+        "duration": "60 daqiqa",
+        "theory": "JSON Web Token (JWT) uch qismdan iborat: Header, Payload va Signature. Agar server `alg: 'none'` ni qabul qilsa, imzoning o‘zi talab etilmaydi va istalgan admin huquqini soxtalashtirish mumkin.",
+        "quiz": {
+          "question": "JWT tokenning uch qismi qanday belgi bilan ajratiladi?",
+          "options": [". (nuqta)", ": (ikki nuqta)", "/ (slash)", "- (chiziqcha)"],
+          "answer": ". (nuqta)"
+        }
+      },
+      {
+        "id": "mod-103",
+        "title": "Server-Side Request Forgery (SSRF)",
+        "duration": "50 daqiqa",
+        "theory": "SSRF hujumi orqali xaker ichki xavfsiz tarmoqda joylashgan bulutli metadata xizmatlarini (169.254.169.254) yoki ichki API'larni ko‘rishga erishadi.",
+        "quiz": {
+          "question": "AWS/Cloud serverlarida ichki metadata IP manzili qaysi?",
+          "options": ["169.254.169.254", "192.168.1.1", "127.0.0.1:8080", "10.0.0.1"],
+          "answer": "169.254.169.254"
+        }
+      }
+    ]
+  },
+  {
+    "id": "path-2",
+    "title": "Linux Privilege Escalation Master",
+    "icon": "fa-terminal",
+    "level": "O‘rta / Yuqori",
+    "duration": "18 soat",
+    "modulesCount": 3,
+    "description": "Oddiy foydalanuvchi shell’idan to‘liq root (administrator) huquqlariga ko‘tarilish: sudo, SUID, capabilities va kernel exploitlari.",
+    "color": "green",
+    "modules": [
+      {
+        "id": "mod-201",
+        "title": "Sudo Abuse & GTFOBins",
+        "duration": "40 daqiqa",
+        "theory": "Agar `sudo -l` buyrug‘i berilganda parolsiz `NOPASSWD` buyruqlar ruxsat etilgan bo‘lsa, masalan `sudo vim` yoki `sudo find`, ularni shell chiqarish uchun ekspluatatsiya qilish mumkin.",
+        "quiz": {
+          "question": "Qaysi buyruq foydalanuvchiga sudo orqali qanday dasturlarni ishga tushirishga ruxsat berilganligini ko‘rsatadi?",
+          "options": ["sudo -l", "sudo -v", "whoami", "id -a"],
+          "answer": "sudo -l"
+        }
+      },
+      {
+        "id": "mod-202",
+        "title": "SUID va SGID Fayllar orqali Root olish",
+        "duration": "55 daqiqa",
+        "theory": "SUID biti qo‘yilgan binary fayllar egasi (odatda root) nomidan ishlaydi. Masalan `find / -perm -u=s -type f 2>/dev/null` buyrug‘i barcha SUID fayllarni qidiradi.",
+        "quiz": {
+          "question": "SUID ruxsatnomasi fayl huquqlarida qaysi harf bilan belgilanadi?",
+          "options": ["s", "x", "w", "r"],
+          "answer": "s"
+        }
+      }
+    ]
+  },
+  {
+    "id": "path-3",
+    "title": "Active Directory & Red Teaming",
+    "icon": "fa-shield-halved",
+    "level": "Ekspert (Pro)",
+    "duration": "24 soat",
+    "modulesCount": 3,
+    "description": "Korporativ Windows Domain Controller tizimlariga hujum: Kerberoasting, AS-REP Roasting, BloodHound va DCSync texnikalari.",
+    "color": "purple",
+    "modules": [
+      {
+        "id": "mod-301",
+        "title": "Kerberoasting & Service Principal Names (SPN)",
+        "duration": "60 daqiqa",
+        "theory": "Active Directory'dagi xizmat hisoblari (SPN) uchun TGS chiptalarini so‘rab, ularning NTLM xeshlarini offline holatda Hashcat orqali buzish (crack).",
+        "quiz": {
+          "question": "Kerberoasting hujumida chiptalar qaysi protokol orqali olinadi?",
+          "options": ["Kerberos (Port 88)", "SMB (Port 445)", "DNS (Port 53)", "RDP (Port 3389)"],
+          "answer": "Kerberos (Port 88)"
+        }
+      }
+    ]
+  }
+]
