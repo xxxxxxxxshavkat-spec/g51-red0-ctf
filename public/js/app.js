@@ -1,11 +1,48 @@
 /**
- * Hack The World - Main Application Core & Router
+ * G51 Red 0 - Main Application Core & Router (Hardened)
  */
+
+// Global HTML & URL sanitization helpers (XSS protection)
+window.escapeHtml = function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+};
+
+window.safeUrl = function safeUrl(raw, fallback) {
+  const s = String(raw || '').trim();
+  if (/^https?:\/\//i.test(s)) return s;
+  return fallback;
+};
+
+// Automatically attach Bearer session token to all same-origin /api/ requests
+(function wrapFetchWithAuth() {
+  const originalFetch = window.fetch.bind(window);
+  window.fetch = function(input, init) {
+    const urlStr = typeof input === 'string' ? input : (input && input.url) || '';
+    if (urlStr.startsWith('/api/')) {
+      const token = localStorage.getItem('htw_token');
+      if (token) {
+        const opts = init ? { ...init } : {};
+        const headers = new Headers(opts.headers || {});
+        if (!headers.has('Authorization')) {
+          headers.set('Authorization', `Bearer ${token}`);
+        }
+        opts.headers = headers;
+        return originalFetch(input, opts);
+      }
+    }
+    return originalFetch(input, init);
+  };
+})();
 
 // Global State
 const state = {
   currentUser: null,
-  activeTab: 'dashboard',
+  activeTab: 'challenges',
   activeLab: null,
   vpnConnected: false,
   vpnIp: null,
@@ -59,8 +96,8 @@ function showToast(title, message, type = 'success') {
   toast.innerHTML = `
     <i class="fa-solid ${icon} text-lg mt-0.5 shrink-0"></i>
     <div class="flex-1">
-      <div class="font-bold text-xs uppercase font-mono tracking-wider">${title}</div>
-      <div class="text-xs text-slate-300 mt-0.5">${message}</div>
+      <div class="font-bold text-xs uppercase font-mono tracking-wider">${escapeHtml(title)}</div>
+      <div class="text-xs text-slate-300 mt-0.5">${escapeHtml(message)}</div>
     </div>
     <button onclick="this.parentElement.remove()" class="text-slate-400 hover:text-white text-xs">
       <i class="fa-solid fa-xmark"></i>

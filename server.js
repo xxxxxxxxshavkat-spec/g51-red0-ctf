@@ -2,10 +2,20 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const url = require('url');
+const crypto = require('crypto');
 
 const PORT = process.env.PORT || 3002;
 const DATA_DIR = path.join(__dirname, 'data');
-const PUBLIC_DIR = path.join(__dirname, 'public');
+const PUBLIC_DIR = path.resolve(__dirname, 'public');
+const SESSION_SECRET = process.env.SESSION_SECRET || crypto.createHash('sha256').update(`g51-red0-${__dirname}`).digest('hex');
+const TOKEN_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
+
+const SECURITY_HEADERS = {
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=()'
+};
 
 // Helpers for JSON
 function readJson(filename) {
@@ -22,12 +32,98 @@ function readJson(filename) {
 function writeJson(filename, data) {
   try {
     const filePath = path.join(DATA_DIR, filename);
-    fs.writeFileSync(filePath, JSON.stringify(data, null, 2), 'utf8');
+    const tmpPath = `${filePath}.${process.pid}.${Date.now()}.tmp`;
+    fs.writeFileSync(tmpPath, JSON.stringify(data, null, 2), 'utf8');
+    fs.renameSync(tmpPath, filePath);
     return true;
   } catch (err) {
     console.error(`Error writing ${filename}:`, err);
     return false;
   }
+}
+
+// Password hashing (scrypt + random salt + timing-safe comparison)
+function hashPassword(plain) {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const derived = crypto.scryptSync(String(plain), salt, 64).toString('hex');
+  return `scrypt:${salt}:${derived}`;
+}
+
+function verifyPassword(plain, stored) {
+  if (!stored || typeof stored !== 'string') return false;
+  if (stored.startsWith('scrypt:')) {
+    const parts = stored.split(':');
+    if (parts.length !== 3) return false;
+    const [, salt, hashHex] = parts;
+    const derived = crypto.scryptSync(String(plain), salt, 64);
+    const expected = Buffer.from(hashHex, 'hex');
+    if (derived.length !== expected.length) return false;
+    return crypto.timingSafeEqual(derived, expected);
+  }
+  // Legacy plaintext fallback (upgraded to scrypt on successful login)
+  const a = Buffer.from(String(plain));
+  const b = Buffer.from(String(stored));
+  if (a.length !== b.length) return false;
+  return crypto.timingSafeEqual(a, b);
+}
+
+// Signed Session Tokens (HMAC-SHA256)
+function createSessionToken(user) {
+  const payload = Buffer.from(JSON.stringify({
+    id: user.id,
+    username: user.username,
+    role: user.role || 'user',
+    exp: Date.now() + TOKEN_TTL_MS
+  })).toString('base64url');
+  const sig = crypto.createHmac('sha256', SESSION_SECRET).update(payload).digest('base64url');
+  return `${payload}.${sig}`;
+}
+
+function verifySessionToken(req) {
+  const authHeader = req.headers['authorization'] || '';
+  if (!authHeader.startsWith('Bearer ')) return null;
+  const token = authHeader.slice(7).trim();
+  const dotIdx = token.indexOf('.');
+  if (dotIdx === -1) return null;
+
+  const payload = token.slice(0, dotIdx);
+  const sig = token.slice(dotIdx + 1);
+  const expectedSig = crypto.createHmac('sha256', SESSION_SECRET).update(payload).digest('base64url');
+
+  const sigBuf = Buffer.from(sig);
+  const expBuf = Buffer.from(expectedSig);
+  if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
+    return null;
+  }
+
+  try {
+    const data = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+    if (!data || !data.id || Date.now() > data.exp) return null;
+    const users = readJson('users.json');
+    const user = users.find(u => u.id === data.id);
+    return user || null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function requireAuth(req, res) {
+  const user = verifySessionToken(req);
+  if (!user) {
+    sendJson(res, 401, { success: false, message: 'Avtorizatsiya talab qilinadi (tizimga qayta kiring).' });
+    return null;
+  }
+  return user;
+}
+
+function requireAdmin(req, res) {
+  const user = requireAuth(req, res);
+  if (!user) return null;
+  if (user.role !== 'admin') {
+    sendJson(res, 403, { success: false, message: 'Ruxsat rad etildi: faqat Admin huquqi talab qilinadi.' });
+    return null;
+  }
+  return user;
 }
 
 // HTB Rank calculation
@@ -68,32 +164,49 @@ function checkRateLimit(key, maxAttempts = 5, windowMs = 60000) {
 // In-memory active machine instances
 const activeLabs = {};
 
-// Parse request body
-function parseBody(req) {
+// Parse request body with 64 KB size limit (DoS protection)
+function parseBody(req, maxBytes = 65536) {
   return new Promise((resolve, reject) => {
     let body = '';
+    let size = 0;
+    let aborted = false;
     req.on('data', chunk => {
+      if (aborted) return;
+      size += chunk.length;
+      if (size > maxBytes) {
+        aborted = true;
+        reject(new Error('PAYLOAD_TOO_LARGE'));
+        req.destroy();
+        return;
+      }
       body += chunk.toString();
     });
     req.on('end', () => {
+      if (aborted) return;
       try {
         resolve(body ? JSON.parse(body) : {});
       } catch (e) {
         resolve({});
       }
     });
-    req.on('error', err => reject(err));
+    req.on('error', err => {
+      if (!aborted) reject(err);
+    });
   });
 }
 
-// Send JSON response
+// Send JSON response with security headers
 function sendJson(res, statusCode, data) {
-  res.writeHead(statusCode, {
-    'Content-Type': 'application/json',
-    'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type, Authorization'
-  });
+  const headers = {
+    'Content-Type': 'application/json; charset=utf-8',
+    ...SECURITY_HEADERS
+  };
+  if (process.env.ALLOWED_ORIGIN) {
+    headers['Access-Control-Allow-Origin'] = process.env.ALLOWED_ORIGIN;
+    headers['Access-Control-Allow-Methods'] = 'GET, POST, PUT, DELETE, OPTIONS';
+    headers['Access-Control-Allow-Headers'] = 'Content-Type, Authorization';
+  }
+  res.writeHead(statusCode, headers);
   res.end(JSON.stringify(data));
 }
 
@@ -195,17 +308,31 @@ const server = http.createServer(async (req, res) => {
     try {
       // 1. Auth: Login
       if (pathname === '/api/auth/login' && method === 'POST') {
+        const remoteIp = req.socket.remoteAddress || 'unknown';
+        const loginLimit = checkRateLimit(`login_${remoteIp}`, 10, 60000);
+        if (!loginLimit.allowed) {
+          return sendJson(res, 429, { success: false, message: `Juda ko‘p urinish. ${loginLimit.waitSeconds} soniya kuting.` });
+        }
+
         const { email, password } = await parseBody(req);
+        if (!email || !password) {
+          return sendJson(res, 400, { success: false, message: 'Email va parolni kiriting!' });
+        }
         const users = readJson('users.json');
-        
-        const user = users.find(u => 
-          (u.email.toLowerCase() === email.toLowerCase() || u.username.toLowerCase() === email.toLowerCase()) && 
-          u.password === password
+
+        const user = users.find(u =>
+          (u.email.toLowerCase() === String(email).toLowerCase() || u.username.toLowerCase() === String(email).toLowerCase()) &&
+          verifyPassword(password, u.password)
         );
 
         if (!user) {
-          logVisit(req, email, 'failed_login', '/api/auth/login');
+          logVisit(req, String(email).slice(0, 60), 'failed_login', '/api/auth/login');
           return sendJson(res, 401, { success: false, message: 'Noto‘g‘ri login yoki parol kiritildi!' });
+        }
+
+        // Transparently upgrade legacy plaintext password to scrypt hash
+        if (!String(user.password).startsWith('scrypt:')) {
+          user.password = hashPassword(password);
         }
 
         checkAndAwardAchievements(user);
@@ -214,29 +341,38 @@ const server = http.createServer(async (req, res) => {
         logVisit(req, user.username, user.role, '/dashboard');
         const safeUser = { ...user };
         delete safeUser.password;
-        return sendJson(res, 200, { success: true, user: safeUser, token: `htw_token_${user.id}_${Date.now()}` });
+        return sendJson(res, 200, { success: true, user: safeUser, token: createSessionToken(user) });
       }
 
       // 2. Auth: Register
       if (pathname === '/api/auth/register' && method === 'POST') {
+        const remoteIp = req.socket.remoteAddress || 'unknown';
+        const regLimit = checkRateLimit(`reg_${remoteIp}`, 5, 60000);
+        if (!regLimit.allowed) {
+          return sendJson(res, 429, { success: false, message: `Juda ko‘p urinish. ${regLimit.waitSeconds} soniya kuting.` });
+        }
+
         const { username, email, password } = await parseBody(req);
         if (!username || !email || !password) {
           return sendJson(res, 400, { success: false, message: 'Barcha maydonlarni to‘ldiring!' });
         }
+        if (String(password).length < 6) {
+          return sendJson(res, 400, { success: false, message: 'Parol kamida 6 ta belgidan iborat bo‘lishi kerak!' });
+        }
 
         const users = readJson('users.json');
-        if (users.some(u => u.username.toLowerCase() === username.toLowerCase())) {
+        if (users.some(u => u.username.toLowerCase() === String(username).toLowerCase())) {
           return sendJson(res, 400, { success: false, message: 'Bu username band qilingan!' });
         }
-        if (users.some(u => u.email.toLowerCase() === email.toLowerCase())) {
+        if (users.some(u => u.email.toLowerCase() === String(email).toLowerCase())) {
           return sendJson(res, 400, { success: false, message: 'Bu email allaqachon ro‘yxatdan o‘tgan!' });
         }
 
         const newUser = {
           id: `usr-${Date.now()}`,
-          username: username.trim(),
-          email: email.trim().toLowerCase(),
-          password,
+          username: String(username).trim().slice(0, 40),
+          email: String(email).trim().toLowerCase().slice(0, 120),
+          password: hashPassword(password),
           role: 'user',
           rank: 'Script Kiddie',
           points: 0,
@@ -251,7 +387,7 @@ const server = http.createServer(async (req, res) => {
           joinedAt: new Date().toISOString(),
           solvedMachines: [],
           solvedChallenges: [],
-          bio: 'Hack The World ishtirokchisi. CTF ga tayyor!'
+          bio: 'G51 Red 0 ishtirokchisi.'
         };
 
         users.push(newUser);
@@ -260,16 +396,17 @@ const server = http.createServer(async (req, res) => {
 
         const safeUser = { ...newUser };
         delete safeUser.password;
-        return sendJson(res, 201, { success: true, user: safeUser, token: `htw_token_${newUser.id}_${Date.now()}` });
+        return sendJson(res, 201, { success: true, user: safeUser, token: createSessionToken(newUser) });
       }
 
-      // 3. User details
+      // 3. User details (authenticated session only — no IDOR)
       if (pathname === '/api/auth/me' && method === 'GET') {
-        const userId = parsedUrl.query.userId;
+        const authUser = requireAuth(req, res);
+        if (!authUser) return;
         const users = readJson('users.json');
-        const user = users.find(u => u.id === userId);
+        const user = users.find(u => u.id === authUser.id);
         if (!user) return sendJson(res, 404, { success: false, message: 'Foydalanuvchi topilmadi' });
-        
+
         checkAndAwardAchievements(user);
         writeJson('users.json', users);
 
@@ -756,14 +893,16 @@ User ${user.username} may run the following commands on target:
         });
       }
 
-      // 17. UNLOCK HINT
+      // 17. UNLOCK HINT (authenticated user only)
       if (pathname === '/api/challenges/unlock-hint' && method === 'POST') {
-        const { challengeId, userId } = await parseBody(req);
+        const authUser = requireAuth(req, res);
+        if (!authUser) return;
+        const { challengeId } = await parseBody(req);
         const challenges = readJson('challenges.json');
         const users = readJson('users.json');
 
         const challenge = challenges.find(c => c.id === challengeId);
-        const user = users.find(u => u.id === userId);
+        const user = users.find(u => u.id === authUser.id);
 
         if (!challenge || !user) return sendJson(res, 404, { success: false, message: 'Topilmadi' });
 
@@ -791,12 +930,13 @@ User ${user.username} may run the following commands on target:
         });
       }
 
-      // 18. SUBMIT CHALLENGE FLAG
+      // 18. SUBMIT CHALLENGE FLAG (authenticated user only, non-spoofable rate limit)
       if (pathname === '/api/challenges/submit-flag' && method === 'POST') {
-        const { challengeId, flag, userId } = await parseBody(req);
-        const clientIp = req.headers['x-forwarded-for'] || req.socket.remoteAddress || '127.0.0.1';
+        const authUser = requireAuth(req, res);
+        if (!authUser) return;
+        const { challengeId, flag } = await parseBody(req);
 
-        const rateCheck = checkRateLimit(`rate_${userId}_${clientIp}`, 5, 60000);
+        const rateCheck = checkRateLimit(`flag_${authUser.id}`, 5, 60000);
         if (!rateCheck.allowed) {
           return sendJson(res, 429, {
             success: false,
@@ -809,7 +949,7 @@ User ${user.username} may run the following commands on target:
         const submissions = readJson('submissions.json');
 
         const challenge = challenges.find(c => c.id === challengeId);
-        const user = users.find(u => u.id === userId);
+        const user = users.find(u => u.id === authUser.id);
 
         if (!challenge || !user) return sendJson(res, 400, { success: false, message: 'Noto‘g‘ri so‘rov!' });
 
@@ -927,6 +1067,7 @@ User ${user.username} may run the following commands on target:
 
       // 20. SCOREBOARD FREEZE
       if (pathname === '/api/crm/config/toggle-freeze' && method === 'POST') {
+        if (!requireAdmin(req, res)) return;
         const config = readJson('config.json');
         config.scoreboardFrozen = !config.scoreboardFrozen;
         writeJson('config.json', config);
@@ -1015,9 +1156,10 @@ User ${user.username} may run the following commands on target:
       }
 
       if (pathname === '/api/teams/leave' && method === 'POST') {
-        const { userId } = await parseBody(req);
+        const authUser = requireAuth(req, res);
+        if (!authUser) return;
         const users = readJson('users.json');
-        const user = users.find(u => u.id === userId);
+        const user = users.find(u => u.id === authUser.id);
         if (!user || !user.teamId) return sendJson(res, 400, { success: false, message: 'Jamoa topilmadi' });
 
         const teams = readJson('teams.json');
@@ -1037,20 +1179,22 @@ User ${user.username} may run the following commands on target:
         return sendJson(res, 200, { success: true, message: 'Jamoani tark etdingiz.', user: safeUser });
       }
 
-      // 22. VISITS
+      // 22. VISITS (Admin only)
       if (pathname === '/api/visits' && method === 'GET') {
+        if (!requireAdmin(req, res)) return;
         const visits = readJson('visits.json');
         return sendJson(res, 200, { success: true, visits: visits.slice(0, 100) });
       }
 
       if (pathname === '/api/visits/log' && method === 'POST') {
         const { username, role, page } = await parseBody(req);
-        logVisit(req, username || 'Guest', role || 'guest', page || '/');
+        logVisit(req, String(username || 'Guest').slice(0, 40), String(role || 'guest').slice(0, 20), String(page || '/').slice(0, 80));
         return sendJson(res, 200, { success: true });
       }
 
-      // 23. CRM USERS
+      // 23. CRM USERS (Admin only)
       if (pathname === '/api/crm/users' && method === 'GET') {
+        if (!requireAdmin(req, res)) return;
         const users = readJson('users.json');
         const safeUsers = users.map(u => {
           const copy = { ...u };
@@ -1061,25 +1205,26 @@ User ${user.username} may run the following commands on target:
       }
 
       if (pathname === '/api/crm/users/create' && method === 'POST') {
+        if (!requireAdmin(req, res)) return;
         const { username, email, password, role, points } = await parseBody(req);
         if (!username || !email || !password) {
           return sendJson(res, 400, { success: false, message: 'Barcha maydonlarni to‘ldiring!' });
         }
 
         const users = readJson('users.json');
-        if (users.some(u => u.username.toLowerCase() === username.toLowerCase())) {
+        if (users.some(u => u.username.toLowerCase() === String(username).toLowerCase())) {
           return sendJson(res, 400, { success: false, message: 'Bu username band!' });
         }
-        if (users.some(u => u.email.toLowerCase() === email.toLowerCase())) {
+        if (users.some(u => u.email.toLowerCase() === String(email).toLowerCase())) {
           return sendJson(res, 400, { success: false, message: 'Bu email band!' });
         }
 
         const userPoints = parseInt(points) || 0;
         const newUser = {
           id: `usr-${Date.now()}`,
-          username: username.trim(),
-          email: email.trim().toLowerCase(),
-          password: password.trim(),
+          username: String(username).trim().slice(0, 40),
+          email: String(email).trim().toLowerCase().slice(0, 120),
+          password: hashPassword(String(password).trim()),
           role: role === 'admin' ? 'admin' : 'user',
           rank: calculateRank(userPoints),
           points: userPoints,
@@ -1102,7 +1247,7 @@ User ${user.username} may run the following commands on target:
 
         const safeUser = { ...newUser };
         delete safeUser.password;
-        return sendJson(res, 201, { success: true, message: `Foydalanuvchi qo‘shildi! Parol: ${password}`, user: safeUser });
+        return sendJson(res, 201, { success: true, message: 'Foydalanuvchi muvaffaqiyatli qo‘shildi!', user: safeUser });
       }
 
       // 24. GLOBAL STATS
@@ -1130,8 +1275,9 @@ User ${user.username} may run the following commands on target:
         });
       }
 
-      // 25. CRM MACHINES & CHALLENGES
+      // 25. CRM MACHINES & CHALLENGES (Admin only)
       if (pathname === '/api/crm/machines' && method === 'POST') {
+        if (!requireAdmin(req, res)) return;
         const body = await parseBody(req);
         const machines = readJson('machines.json');
 
@@ -1163,6 +1309,7 @@ User ${user.username} may run the following commands on target:
       }
 
       if (pathname === '/api/crm/challenges' && method === 'POST') {
+        if (!requireAdmin(req, res)) return;
         const body = await parseBody(req);
         const challenges = readJson('challenges.json');
 
@@ -1187,15 +1334,17 @@ User ${user.username} may run the following commands on target:
         return sendJson(res, 201, { success: true, message: 'Challenge qo‘shildi!', challenge: newChallenge });
       }
 
-      // 26. CRM LOGS
+      // 26. CRM LOGS (Admin only)
       if (pathname === '/api/crm/logs' && method === 'GET') {
+        if (!requireAdmin(req, res)) return;
         const submissions = readJson('submissions.json');
         return sendJson(res, 200, { success: true, logs: submissions.slice(0, 50) });
       }
 
-      // 27. VPN DOWNLOAD
+      // 27. VPN DOWNLOAD (sanitized filename — prevents Content-Disposition header injection)
       if (pathname === '/api/vpn/download' && method === 'GET') {
-        const username = parsedUrl.query.username || 'hacker';
+        const rawUser = String(parsedUrl.query.username || 'operator');
+        const username = rawUser.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 32) || 'operator';
         const ovpnContent = `client
 dev tun
 proto udp
@@ -1234,16 +1383,20 @@ MIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQC6...
 
       return sendJson(res, 404, { success: false, message: 'API yo‘nalishi topilmadi' });
     } catch (err) {
+      if (err && err.message === 'PAYLOAD_TOO_LARGE') {
+        return sendJson(res, 413, { success: false, message: 'So‘rov hajmi ruxsat etilgan limitdan oshib ketdi (max 64 KB).' });
+      }
       console.error('API Error:', err);
       return sendJson(res, 500, { success: false, message: 'Serverda ichki xatolik yuz berdi' });
     }
   }
 
-  // Static files serving
-  let filePath = path.join(PUBLIC_DIR, pathname === '/' ? 'index.html' : pathname);
+  // Static files serving (strict path traversal guard + security headers)
+  const requestedPath = pathname === '/' ? 'index.html' : pathname.replace(/^\/+/, '');
+  const filePath = path.resolve(PUBLIC_DIR, requestedPath);
 
-  if (!filePath.startsWith(PUBLIC_DIR)) {
-    res.writeHead(403);
+  if (filePath !== PUBLIC_DIR && !filePath.startsWith(PUBLIC_DIR + path.sep)) {
+    res.writeHead(403, SECURITY_HEADERS);
     return res.end('Access Denied');
   }
 
@@ -1271,16 +1424,16 @@ MIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQC6...
             res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
             res.end('<h1>404 - Sahifa topilmadi</h1>');
           } else {
-            res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+            res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', ...SECURITY_HEADERS });
             res.end(spaContent, 'utf-8');
           }
         });
       } else {
-        res.writeHead(500);
+        res.writeHead(500, SECURITY_HEADERS);
         res.end(`Server Error: ${error.code}`);
       }
     } else {
-      res.writeHead(200, { 'Content-Type': contentType });
+      res.writeHead(200, { 'Content-Type': contentType, ...SECURITY_HEADERS });
       res.end(content, 'utf-8');
     }
   });

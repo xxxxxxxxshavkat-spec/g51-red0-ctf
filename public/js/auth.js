@@ -5,13 +5,16 @@
 
 function initAuth() {
   const storedUser = localStorage.getItem('htw_user');
-  if (storedUser) {
+  const storedToken = localStorage.getItem('htw_token');
+  if (storedUser && storedToken) {
     try {
       state.currentUser = JSON.parse(storedUser);
       showAppScreen();
       fetchUserData(state.currentUser.id);
     } catch (e) {
       state.currentUser = null;
+      localStorage.removeItem('htw_user');
+      localStorage.removeItem('htw_token');
       showGatekeeperScreen();
     }
   } else {
@@ -59,16 +62,19 @@ function updateAuthUI() {
   if (state.currentUser) {
     const u = state.currentUser;
     if (headerSection) {
+      const safeName = escapeHtml(u.username);
+      const safeRank = escapeHtml(u.rank || 'Operator');
+      const avatarSrc = safeUrl(u.avatar, 'https://api.dicebear.com/7.x/bottts/svg?seed=' + encodeURIComponent(u.username || 'guest'));
       headerSection.innerHTML = `
         <div class="flex items-center space-x-3">
           <div class="hidden sm:flex flex-col items-end">
             <span class="text-xs font-bold text-white flex items-center gap-1.5">
               ${u.role === 'admin' ? '<i class="fa-solid fa-crown text-amber-400 text-[10px]" title="Platform Admin"></i>' : ''}
-              ${u.username}
+              ${safeName}
             </span>
-            <span class="text-[10px] font-mono text-amber-400">${u.points || 0} PTS | ${u.rank || 'Operator'}</span>
+            <span class="text-[10px] font-mono text-amber-400">${Number(u.points) || 0} PTS | ${safeRank}</span>
           </div>
-          <img onclick="openAvatarModal()" src="${u.avatar || 'https://api.dicebear.com/7.x/bottts/svg?seed=' + u.username}" class="w-9 h-9 rounded-xl bg-[#16161d] border border-red-500/40 p-0.5 cursor-pointer hover:border-red-400 transition" title="Avatarni o‘zgartirish">
+          <img onclick="openAvatarModal()" src="${avatarSrc}" class="w-9 h-9 rounded-xl bg-[#16161d] border border-red-500/40 p-0.5 cursor-pointer hover:border-red-400 transition" title="Avatarni o‘zgartirish">
           <button onclick="handleLogout()" class="text-zinc-400 hover:text-red-400 text-sm p-1.5 rounded-lg hover:bg-[#16161d] transition" title="Chiqish">
             <i class="fa-solid fa-arrow-right-from-bracket"></i>
           </button>
@@ -152,9 +158,10 @@ async function handleGatekeeperLogin() {
     if (res.success) {
       state.currentUser = res.user;
       localStorage.setItem('htw_user', JSON.stringify(res.user));
+      if (res.token) localStorage.setItem('htw_token', res.token);
       updateAuthUI();
       showAppScreen();
-      showToast('Xush kelibsiz!', `${res.user.username}, Hack The World terminaliga kirdingiz.`, 'success');
+      showToast('Xush kelibsiz!', `${res.user.username}, G51 Red 0 poligoniga kirdingiz.`, 'success');
     } else {
       showToast('Kirish muvaffaqiyatsiz', res.message || 'Xatolik', 'error');
     }
@@ -184,6 +191,7 @@ async function handleGatekeeperRegister() {
     if (res.success) {
       state.currentUser = res.user;
       localStorage.setItem('htw_user', JSON.stringify(res.user));
+      if (res.token) localStorage.setItem('htw_token', res.token);
       updateAuthUI();
       showAppScreen();
       showToast('Hisob Yaratildi!', `Xush kelibsiz, ${res.user.username}!`, 'success');
@@ -200,6 +208,7 @@ async function handleGatekeeperRegister() {
 function handleLogout() {
   state.currentUser = null;
   localStorage.removeItem('htw_user');
+  localStorage.removeItem('htw_token');
   showGatekeeperScreen();
   showToast('Chiqildi', 'Terminal sessiyasi yakunlandi.', 'info');
 }
