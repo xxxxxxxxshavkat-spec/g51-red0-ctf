@@ -107,34 +107,49 @@ function getRankBadgeClass(rank) {
   }
 }
 
+function showGateAuthError(msg) {
+  const box = document.getElementById('gateAuthError');
+  const txt = document.getElementById('gateAuthErrorText');
+  if (!box || !txt) return;
+  if (!msg) {
+    box.classList.add('hidden');
+    txt.textContent = '';
+  } else {
+    txt.textContent = msg;
+    box.classList.remove('hidden');
+  }
+}
+
+function togglePasswordVisibility(inputId, btn) {
+  const input = document.getElementById(inputId);
+  if (!input) return;
+  const isPass = input.type === 'password';
+  input.type = isPass ? 'text' : 'password';
+  if (btn) {
+    btn.innerHTML = isPass
+      ? '<i class="fa-regular fa-eye-slash"></i>'
+      : '<i class="fa-regular fa-eye"></i>';
+  }
+}
+
 // Switch between Login and Register in Gatekeeper
 function switchGatekeeperTab(tab) {
   const loginForm = document.getElementById('gateLoginForm');
   const registerForm = document.getElementById('gateRegisterForm');
   const tabLogin = document.getElementById('gateTabLogin');
   const tabRegister = document.getElementById('gateTabRegister');
+  showGateAuthError('');
 
   if (tab === 'login') {
     loginForm.classList.remove('hidden');
     registerForm.classList.add('hidden');
-    tabLogin.className = 'flex-1 py-2 text-xs font-bold font-mono rounded-lg transition bg-cyan-500 text-black shadow-lg shadow-cyan-500/20';
-    tabRegister.className = 'flex-1 py-2 text-xs font-bold font-mono rounded-lg transition text-slate-400 hover:text-white';
+    tabLogin.className = 'py-2 text-xs font-bold font-mono rounded-lg transition bg-red-500 text-white shadow-lg shadow-red-500/20';
+    tabRegister.className = 'py-2 text-xs font-bold font-mono rounded-lg transition text-zinc-400 hover:text-white';
   } else {
     loginForm.classList.add('hidden');
     registerForm.classList.remove('hidden');
-    tabRegister.className = 'flex-1 py-2 text-xs font-bold font-mono rounded-lg transition bg-cyan-500 text-black shadow-lg shadow-cyan-500/20';
-    tabLogin.className = 'flex-1 py-2 text-xs font-bold font-mono rounded-lg transition text-slate-400 hover:text-white';
-  }
-}
-
-// Fill demo credentials
-function fillGateDemo(type) {
-  if (type === 'admin') {
-    document.getElementById('gateEmail').value = 'admin@hacktheworld.io';
-    document.getElementById('gatePassword').value = 'admin111';
-  } else {
-    document.getElementById('gateEmail').value = 'neo@hacktheworld.io';
-    document.getElementById('gatePassword').value = 'password123';
+    tabRegister.className = 'py-2 text-xs font-bold font-mono rounded-lg transition bg-red-500 text-white shadow-lg shadow-red-500/20';
+    tabLogin.className = 'py-2 text-xs font-bold font-mono rounded-lg transition text-zinc-400 hover:text-white';
   }
 }
 
@@ -142,10 +157,18 @@ function fillGateDemo(type) {
 async function handleGatekeeperLogin() {
   const email = document.getElementById('gateEmail').value.trim();
   const password = document.getElementById('gatePassword').value.trim();
+  const btn = document.getElementById('gateLoginSubmitBtn');
+  showGateAuthError('');
 
   if (!email || !password) {
-    showToast('Xatolik', 'Email va parolni kiriting!', 'error');
+    showGateAuthError('Email (yoki username) va parolni kiriting.');
     return;
+  }
+
+  const origHtml = btn ? btn.innerHTML : '';
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> TEKSHIRILMOQDA...';
   }
 
   try {
@@ -163,10 +186,15 @@ async function handleGatekeeperLogin() {
       showAppScreen();
       showToast('Xush kelibsiz!', `${res.user.username}, G51 Red 0 poligoniga kirdingiz.`, 'success');
     } else {
-      showToast('Kirish muvaffaqiyatsiz', res.message || 'Xatolik', 'error');
+      showGateAuthError(res.message || 'Login yoki parol noto‘g‘ri.');
     }
   } catch (err) {
-    showToast('Server Xatosi', 'Server bilan bog‘lanishda xato.', 'error');
+    showGateAuthError('Server bilan bog‘lanishda xato yuz berdi.');
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = origHtml;
+    }
   }
 }
 
@@ -175,10 +203,22 @@ async function handleGatekeeperRegister() {
   const username = document.getElementById('gateRegUsername').value.trim();
   const email = document.getElementById('gateRegEmail').value.trim();
   const password = document.getElementById('gateRegPassword').value.trim();
+  const btn = document.getElementById('gateRegSubmitBtn');
+  showGateAuthError('');
 
   if (!username || !email || !password) {
-    showToast('Xatolik', 'Barcha maydonlarni to‘ldiring!', 'error');
+    showGateAuthError('Barcha maydonlarni to‘ldiring.');
     return;
+  }
+  if (password.length < 6) {
+    showGateAuthError('Parol kamida 6 ta belgidan iborat bo‘lishi kerak.');
+    return;
+  }
+
+  const origHtml = btn ? btn.innerHTML : '';
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> YARATILMOQDA...';
   }
 
   try {
@@ -197,10 +237,15 @@ async function handleGatekeeperRegister() {
       showToast('Hisob Yaratildi!', `Xush kelibsiz, ${res.user.username}!`, 'success');
       triggerVictoryCelebration();
     } else {
-      showToast('Xatolik', res.message, 'error');
+      showGateAuthError(res.message || 'Ro‘yxatdan o‘tishda xatolik.');
     }
   } catch (err) {
-    showToast('Server Xatosi', 'Serverga ulanishda xato.', 'error');
+    showGateAuthError('Serverga ulanishda xato yuz berdi.');
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = origHtml;
+    }
   }
 }
 

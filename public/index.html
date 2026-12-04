@@ -91,89 +91,116 @@
       </div>
 
       <!-- Right Column: Authentication Panel -->
-      <div class="lg:col-span-6 p-8 md:p-10 flex flex-col justify-center space-y-6">
-        <div>
-          <h2 class="font-display font-bold text-xl text-white">Operator Kirishi</h2>
-          <p class="text-xs text-zinc-400 font-mono mt-1">Shaxsiy kabinetingizga kiring yoki yangi profil oching</p>
+      <div class="lg:col-span-6 p-8 md:p-10 flex flex-col justify-center space-y-5">
+        <div class="space-y-1">
+          <div class="text-[11px] font-mono uppercase tracking-widest text-red-400">SECURE ACCESS</div>
+          <h2 class="font-display font-bold text-2xl text-white">Operator Kirishi</h2>
+          <p class="text-xs text-zinc-400 font-mono">Shaxsiy kabinetingizga kiring yoki yangi hisob oching</p>
         </div>
 
         <!-- Auth Switch Tabs -->
         <div class="grid grid-cols-2 gap-1 bg-[#09090b] border border-[#252530] rounded-xl p-1">
-          <button id="gateTabLogin" onclick="switchGatekeeperTab('login')" class="py-2 text-xs font-bold font-mono rounded-lg transition bg-red-500 text-white">
+          <button type="button" id="gateTabLogin" onclick="switchGatekeeperTab('login')" class="py-2 text-xs font-bold font-mono rounded-lg transition bg-red-500 text-white shadow-lg shadow-red-500/20">
             <i class="fa-solid fa-key mr-1.5"></i> Kirish
           </button>
-          <button id="gateTabRegister" onclick="switchGatekeeperTab('register')" class="py-2 text-xs font-bold font-mono rounded-lg transition text-zinc-400 hover:text-white">
+          <button type="button" id="gateTabRegister" onclick="switchGatekeeperTab('register')" class="py-2 text-xs font-bold font-mono rounded-lg transition text-zinc-400 hover:text-white">
             <i class="fa-solid fa-user-plus mr-1.5"></i> Ro‘yxatdan o‘tish
           </button>
         </div>
 
+        <!-- Inline Error Banner -->
+        <div id="gateAuthError" class="hidden p-3 rounded-xl bg-red-500/10 border border-red-500/40 text-red-300 text-xs font-mono flex items-center gap-2">
+          <i class="fa-solid fa-circle-exclamation text-red-400 shrink-0"></i>
+          <span id="gateAuthErrorText"></span>
+        </div>
+
         <!-- Login Form -->
-        <div id="gateLoginForm" class="space-y-4">
+        <form id="gateLoginForm" onsubmit="event.preventDefault(); handleGatekeeperLogin();" class="space-y-4" novalidate>
           <div>
-            <label class="block text-[11px] font-mono text-zinc-400 uppercase mb-1.5">Email yoki Username</label>
+            <label for="gateEmail" class="block text-[11px] font-mono text-zinc-400 uppercase mb-1.5">Email yoki Username</label>
             <div class="relative">
-              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-zinc-500 text-xs">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-zinc-500 text-xs pointer-events-none">
                 <i class="fa-solid fa-user-shield text-red-400"></i>
               </span>
-              <input type="text" id="gateEmail" placeholder="admin@hacktheworld.io" class="w-full pl-10 pr-3 py-2.5 bg-[#09090b] border border-[#252530] rounded-xl text-white font-mono text-xs focus:outline-none focus:border-red-500 transition">
+              <input type="text" id="gateEmail" autocomplete="username" required placeholder="operator@g51red0.io" class="w-full pl-10 pr-3 py-2.5 bg-[#09090b] border border-[#252530] rounded-xl text-white font-mono text-xs focus:outline-none focus:border-red-500 transition">
             </div>
           </div>
 
           <div>
-            <label class="block text-[11px] font-mono text-zinc-400 uppercase mb-1.5">Parol</label>
+            <label for="gatePassword" class="block text-[11px] font-mono text-zinc-400 uppercase mb-1.5">Parol</label>
             <div class="relative">
-              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-zinc-500 text-xs">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-zinc-500 text-xs pointer-events-none">
                 <i class="fa-solid fa-lock text-red-400"></i>
               </span>
-              <input type="password" id="gatePassword" placeholder="••••••••••••" class="w-full pl-10 pr-3 py-2.5 bg-[#09090b] border border-[#252530] rounded-xl text-white font-mono text-xs focus:outline-none focus:border-red-500 transition">
+              <input type="password" id="gatePassword" autocomplete="current-password" required placeholder="••••••••••••" class="w-full pl-10 pr-10 py-2.5 bg-[#09090b] border border-[#252530] rounded-xl text-white font-mono text-xs focus:outline-none focus:border-red-500 transition">
+              <button type="button" onclick="togglePasswordVisibility('gatePassword', this)" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-zinc-500 hover:text-zinc-200 text-xs" title="Parolni ko‘rsatish">
+                <i class="fa-regular fa-eye"></i>
+              </button>
             </div>
           </div>
 
-          <button onclick="handleGatekeeperLogin()" class="w-full py-3 bg-red-500 hover:bg-red-600 text-white font-bold rounded-xl text-xs transition font-mono flex items-center justify-center gap-2 shadow-lg shadow-red-500/20">
+          <div class="flex items-center justify-between text-[11px] font-mono text-zinc-500">
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+              <input type="checkbox" id="gateRemember" checked class="accent-red-500 rounded">
+              <span class="text-zinc-400">Sessiyani eslab qolish</span>
+            </label>
+            <span class="text-zinc-500">HMAC-SHA256</span>
+          </div>
+
+          <button type="submit" id="gateLoginSubmitBtn" class="w-full py-3 bg-red-500 hover:bg-red-600 disabled:opacity-60 text-white font-bold rounded-xl text-xs transition font-mono flex items-center justify-center gap-2 shadow-lg shadow-red-500/20">
             <i class="fa-solid fa-right-to-bracket"></i> POLIGONGA KIRISH
           </button>
 
-          <!-- Quick Demo Accounts -->
-          <div class="pt-4 border-t border-[#252530]">
-            <div class="text-[11px] font-mono text-zinc-500 mb-2.5">Tezkor demo kirish:</div>
-            <div class="grid grid-cols-2 gap-2.5 text-xs font-mono">
-              <button onclick="fillGateDemo('admin')" class="p-2.5 rounded-xl bg-[#16161d] hover:bg-[#1e1e28] text-left border border-[#252530] hover:border-red-500/50 transition">
-                <div class="text-red-400 font-bold flex items-center gap-1.5">
-                  <i class="fa-solid fa-crown text-[10px]"></i> Admin (Root)
-                </div>
-                <div class="text-[10px] text-zinc-500 mt-0.5">admin111</div>
-              </button>
-              <button onclick="fillGateDemo('hacker')" class="p-2.5 rounded-xl bg-[#16161d] hover:bg-[#1e1e28] text-left border border-[#252530] hover:border-amber-500/50 transition">
-                <div class="text-amber-400 font-bold flex items-center gap-1.5">
-                  <i class="fa-solid fa-user-ninja text-[10px]"></i> Neo (Operator)
-                </div>
-                <div class="text-[10px] text-zinc-500 mt-0.5">password123</div>
+          <p class="text-center text-[11px] font-mono text-zinc-500 pt-1">
+            Hisobingiz yo‘qmi?
+            <button type="button" onclick="switchGatekeeperTab('register')" class="text-red-400 hover:text-red-300 underline ml-1">Ro‘yxatdan o‘ting</button>
+          </p>
+        </form>
+
+        <!-- Register Form -->
+        <form id="gateRegisterForm" onsubmit="event.preventDefault(); handleGatekeeperRegister();" class="space-y-4 hidden" novalidate>
+          <div>
+            <label for="gateRegUsername" class="block text-[11px] font-mono text-zinc-400 uppercase mb-1.5">Operator Handle / Username</label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-zinc-500 text-xs pointer-events-none">
+                <i class="fa-solid fa-at text-red-400"></i>
+              </span>
+              <input type="text" id="gateRegUsername" autocomplete="username" required placeholder="red0_operator" class="w-full pl-10 pr-3 py-2.5 bg-[#09090b] border border-[#252530] rounded-xl text-white font-mono text-xs focus:outline-none focus:border-red-500 transition">
+            </div>
+          </div>
+
+          <div>
+            <label for="gateRegEmail" class="block text-[11px] font-mono text-zinc-400 uppercase mb-1.5">Email Manzil</label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-zinc-500 text-xs pointer-events-none">
+                <i class="fa-solid fa-envelope text-red-400"></i>
+              </span>
+              <input type="email" id="gateRegEmail" autocomplete="email" required placeholder="operator@g51red0.io" class="w-full pl-10 pr-3 py-2.5 bg-[#09090b] border border-[#252530] rounded-xl text-white font-mono text-xs focus:outline-none focus:border-red-500 transition">
+            </div>
+          </div>
+
+          <div>
+            <label for="gateRegPassword" class="block text-[11px] font-mono text-zinc-400 uppercase mb-1.5">Parol (kamida 6 ta belgi)</label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-zinc-500 text-xs pointer-events-none">
+                <i class="fa-solid fa-lock text-red-400"></i>
+              </span>
+              <input type="password" id="gateRegPassword" autocomplete="new-password" required minlength="6" placeholder="••••••••••••" class="w-full pl-10 pr-10 py-2.5 bg-[#09090b] border border-[#252530] rounded-xl text-white font-mono text-xs focus:outline-none focus:border-red-500 transition">
+              <button type="button" onclick="togglePasswordVisibility('gateRegPassword', this)" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-zinc-500 hover:text-zinc-200 text-xs" title="Parolni ko‘rsatish">
+                <i class="fa-regular fa-eye"></i>
               </button>
             </div>
           </div>
-        </div>
 
-        <!-- Register Form -->
-        <div id="gateRegisterForm" class="space-y-4 hidden">
-          <div>
-            <label class="block text-[11px] font-mono text-zinc-400 uppercase mb-1.5">Operator Handle / Username</label>
-            <input type="text" id="gateRegUsername" placeholder="red0_operator" class="w-full px-3.5 py-2.5 bg-[#09090b] border border-[#252530] rounded-xl text-white font-mono text-xs focus:outline-none focus:border-red-500">
-          </div>
-
-          <div>
-            <label class="block text-[11px] font-mono text-zinc-400 uppercase mb-1.5">Email Manzil</label>
-            <input type="email" id="gateRegEmail" placeholder="operator@g51red0.io" class="w-full px-3.5 py-2.5 bg-[#09090b] border border-[#252530] rounded-xl text-white font-mono text-xs focus:outline-none focus:border-red-500">
-          </div>
-
-          <div>
-            <label class="block text-[11px] font-mono text-zinc-400 uppercase mb-1.5">Parol</label>
-            <input type="password" id="gateRegPassword" placeholder="••••••••••••" class="w-full px-3.5 py-2.5 bg-[#09090b] border border-[#252530] rounded-xl text-white font-mono text-xs focus:outline-none focus:border-red-500">
-          </div>
-
-          <button onclick="handleGatekeeperRegister()" class="w-full py-3 bg-red-500 hover:bg-red-600 text-white font-bold rounded-xl text-xs transition font-mono flex items-center justify-center gap-2 shadow-lg shadow-red-500/20">
+          <button type="submit" id="gateRegSubmitBtn" class="w-full py-3 bg-red-500 hover:bg-red-600 disabled:opacity-60 text-white font-bold rounded-xl text-xs transition font-mono flex items-center justify-center gap-2 shadow-lg shadow-red-500/20">
             <i class="fa-solid fa-user-check"></i> RO‘YXATDAN O‘TISH
           </button>
-        </div>
+
+          <p class="text-center text-[11px] font-mono text-zinc-500 pt-1">
+            Allaqachon hisobingiz bormi?
+            <button type="button" onclick="switchGatekeeperTab('login')" class="text-red-400 hover:text-red-300 underline ml-1">Kirish</button>
+          </p>
+        </form>
       </div>
     </div>
   </div>
